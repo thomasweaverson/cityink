@@ -1,0 +1,20 @@
+.page {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  background: #e9eef5;
+}
+
+.logoutError {
+  position: absolute;
+  top: 72px;
+  left: 50%;
+  z-index: var(--z-panels);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger-hover);
+  font-size: var(--text-sm);
+  transform: translateX(-50%);
+}
