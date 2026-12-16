@@ -21,13 +21,15 @@ export interface ToolDefinition {
 
 export const DEFAULT_TOOL_ID: ToolId = "select";
 
+const SELECT_TOOL_DEFINITION: ToolDefinition = {
+  id: "select",
+  label: "Select",
+  description: "Select and edit objects",
+  kind: "select",
+};
+
 export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
-  {
-    id: "select",
-    label: "Select",
-    description: "Select and edit objects",
-    kind: "select",
-  },
+  SELECT_TOOL_DEFINITION,
   {
     id: "point",
     label: "Point",
@@ -84,25 +86,14 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
   },
 ];
 
-const TOOL_DEFINITION_MAP = new Map<ToolId, ToolDefinition>(
+const TOOL_DEFINITION_MAP = new Map<string, ToolDefinition>(
   TOOL_DEFINITIONS.map((tool) => [tool.id, tool]),
 );
 
 export function getToolDefinition(tool: ToolId): ToolDefinition {
-  const definition = TOOL_DEFINITION_MAP.get(tool);
-
-  if (!definition) {
-    return {
-      id: "select",
-      label: "Select",
-      description: "Select and edit objects",
-      kind: "select",
-    };
-  }
-
-  return definition;
+  return TOOL_DEFINITION_MAP.get(tool) ?? SELECT_TOOL_DEFINITION;
 }
 
 export function isToolId(value: unknown): value is ToolId {
-  return typeof value === "string" && TOOL_DEFINITION_MAP.has(value as ToolId);
+  return typeof value === "string" && TOOL_DEFINITION_MAP.has(value);
 }

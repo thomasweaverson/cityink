@@ -20,6 +20,7 @@ The Backend is located separately: `C:\IT\VIBE\cityink-backend` (in WSL2: `/mnt/
 | Lucide React | 1.92.0 | Icons |
 | `@fontsource-variable/manrope` | 5.3.2 | Local Manrope font |
 | Vitest / React Testing Library | 5.1.2 / 16.3.3 | Automated tests |
+| ESLint | 10.17.0 | Static code analysis |
 
 All versions in `package.json` are pinned exactly (no `^` or `~`); `package-lock.json` is used.
 
@@ -145,6 +146,7 @@ npm run dev         # Vite dev server (http://localhost:5173)
 npm run build       # tsc --noEmit && vite build
 npm run preview     # preview the production build
 npm run typecheck   # TypeScript strict check
+npm run lint        # ESLint
 npm test            # Vitest (single run)
 npm run test:watch  # Vitest watch
 ```

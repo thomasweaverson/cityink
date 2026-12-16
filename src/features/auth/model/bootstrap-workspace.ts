@@ -5,7 +5,7 @@ import type { MapDto } from "../../../entities/map";
 import { mapObjectApi } from "../../../entities/map-object/api/map-object-api";
 import type { GeoJsonFeature } from "../../../entities/map-object";
 import type { AuthSession } from "../../../entities/user";
-import { isApiError, type ApiError } from "../../../shared/api/api-error";
+import { toApiError, type ApiError } from "../../../shared/api/api-error";
 import { authApi } from "../api/auth-api";
 
 const DEFAULT_MAP_NAME = "My World Map";
@@ -26,18 +26,6 @@ export interface WorkspaceBootstrapResult {
   session: AuthSession;
   map: MapDto;
   objects: GeoJsonFeature[];
-}
-
-function toApiError(error: unknown): ApiError {
-  if (isApiError(error)) {
-    return error;
-  }
-
-  return {
-    status: 0,
-    code: "UNKNOWN_ERROR",
-    message: "Unexpected error occurred. Please try again.",
-  };
 }
 
 function stageForError(error: ApiError): WorkspaceBootstrapStage {

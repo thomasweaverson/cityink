@@ -2,19 +2,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch } from "../../../app/store/hooks";
 import { baseApi } from "../../../shared/api/base-api";
-import type { ApiError } from "../../../shared/api/api-error";
+import { toApiError, type ApiError } from "../../../shared/api/api-error";
 import {
   bootstrapWorkspace,
   type WorkspaceBootstrapStage,
 } from "./bootstrap-workspace";
 
 type WorkspaceBootstrapStatus = "loading" | "ready" | "error";
-
-const FALLBACK_ERROR: ApiError = {
-  status: 0,
-  code: "UNKNOWN_ERROR",
-  message: "Unexpected error occurred. Please try again.",
-};
 
 export function useWorkspaceBootstrap() {
   const dispatch = useAppDispatch();
@@ -41,7 +35,7 @@ export function useWorkspaceBootstrap() {
       : undefined;
 
     if (!payload) {
-      setError(FALLBACK_ERROR);
+      setError(toApiError(undefined));
       setErrorStage("session");
       setStatus("error");
       return;

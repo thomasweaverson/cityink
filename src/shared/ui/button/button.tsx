@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cx } from "../../lib/cx";
-import { Spinner } from "../spinner/spinner";
+import { Spinner } from "../spinner";
 import styles from "./button.module.css";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";

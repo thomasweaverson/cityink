@@ -15,6 +15,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = error ? `${inputId}-error` : undefined;
+  const hintId = hint ? `${inputId}-hint` : undefined;
+  const describedById = errorId ?? hintId;
 
   return (
     <div className={styles.field}>
@@ -27,14 +29,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         id={inputId}
         className={cx(styles.input, error ? styles.invalid : undefined, className)}
         aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
+        aria-describedby={describedById}
       />
       {error ? (
         <p id={errorId} className={styles.error} role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className={styles.hint}>{hint}</p>
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
       ) : null}
     </div>
   );

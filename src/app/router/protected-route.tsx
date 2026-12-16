@@ -1,7 +1,7 @@
 import { Navigate, Outlet } from "react-router";
-import { useGetSessionQuery } from "../../features/auth/api/auth-api";
-import { Button } from "../../shared/ui/button/button";
-import { PageStatus } from "../../shared/ui/page-status/page-status";
+import { useGetSessionQuery } from "../../features/auth";
+import { Button } from "../../shared/ui/button";
+import { PageStatus } from "../../shared/ui/page-status";
 
 export function ProtectedRoute() {
   const { data: session, isLoading, isError, isFetching, refetch } = useGetSessionQuery();

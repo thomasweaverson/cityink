@@ -1,7 +1,7 @@
 import { ArrowRight, Footprints, LineSquiggle, MapPin } from "lucide-react";
 import { Link, Navigate } from "react-router";
-import { useGetSessionQuery } from "../../features/auth/api/auth-api";
-import { PageStatus } from "../../shared/ui/page-status/page-status";
+import { useGetSessionQuery } from "../../features/auth";
+import { PageStatus } from "../../shared/ui/page-status";
 import { SiteHeader } from "../../shared/ui/site-header";
 import { MapPreview } from "../../widgets/map-preview";
 import styles from "./welcome-page.module.css";

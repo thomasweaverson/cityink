@@ -2,9 +2,11 @@ import type {
   GeoJsonFeature,
   MapObjectWriteInput,
 } from "../../../entities/map-object";
-import { isApiError, type ApiError } from "../../../shared/api/api-error";
+import { isApiError, toApiError, type ApiError } from "../../../shared/api/api-error";
 import type { ObjectSyncStatus } from "../model/sync-slice";
+import { canonicalJson } from "./canonical-json";
 import { FeatureIdMap } from "./feature-id-map";
+import { createObjectRecord, type ObjectRecord } from "./object-record";
 
 export interface MapObjectsApi {
   createObject(input: MapObjectWriteInput): Promise<GeoJsonFeature>;
@@ -25,22 +27,6 @@ export interface MapObjectsSynchronizerOptions {
   onUnauthorized: () => void;
 }
 
-interface ObjectRecord {
-  localId: string;
-  serverId: string | null;
-  kind: "existing" | "new";
-  status: ObjectSyncStatus;
-  version: number;
-  lastSyncedSerialized: string | null;
-  timer: number | undefined;
-  createInFlight: boolean;
-  patchInFlight: boolean;
-  deleteInFlight: boolean;
-  pendingPatch: boolean;
-  deleteRequested: boolean;
-  error: ApiError | null;
-}
-
 const DEFAULT_DEBOUNCE_MS = 1000;
 
 const SERIALIZATION_ERROR: ApiError = {
@@ -48,44 +34,6 @@ const SERIALIZATION_ERROR: ApiError = {
   code: "VALIDATION_ERROR",
   message: "Unable to serialize map object",
 };
-
-function toApiError(error: unknown): ApiError {
-  if (isApiError(error)) {
-    return error;
-  }
-
-  return {
-    status: 0,
-    code: "UNKNOWN_ERROR",
-    message: "Unexpected error occurred. Please try again.",
-  };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(canonicalize);
-  }
-
-  if (isRecord(value)) {
-    const result: Record<string, unknown> = {};
-
-    for (const key of Object.keys(value).sort()) {
-      result[key] = canonicalize(value[key]);
-    }
-
-    return result;
-  }
-
-  return value;
-}
-
-function canonicalJson(value: unknown): string {
-  return JSON.stringify(canonicalize(value));
-}
 
 export class MapObjectsSynchronizer {
   private readonly api: MapObjectsApi;
@@ -118,21 +66,14 @@ export class MapObjectsSynchronizer {
       }
 
       const payload = this.getPayload(localId);
-      const record: ObjectRecord = {
+      const record = createObjectRecord({
         localId,
         serverId: localId,
         kind: "existing",
         status: "saved",
         version: 0,
         lastSyncedSerialized: payload ? canonicalJson(payload) : null,
-        timer: undefined,
-        createInFlight: false,
-        patchInFlight: false,
-        deleteInFlight: false,
-        pendingPatch: false,
-        deleteRequested: false,
-        error: null,
-      };
+      });
 
       this.records.set(localId, record);
       this.idMap.registerExisting(localId);
@@ -144,21 +85,14 @@ export class MapObjectsSynchronizer {
       return;
     }
 
-    const record: ObjectRecord = {
+    const record = createObjectRecord({
       localId,
       serverId: null,
       kind: "new",
       status: "unsaved",
       version: 1,
       lastSyncedSerialized: null,
-      timer: undefined,
-      createInFlight: false,
-      patchInFlight: false,
-      deleteInFlight: false,
-      pendingPatch: false,
-      deleteRequested: false,
-      error: null,
-    };
+    });
 
     this.records.set(localId, record);
     this.emitStatus(record, "unsaved", null);

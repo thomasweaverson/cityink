@@ -20,7 +20,7 @@ import {
   type ToolId,
 } from "../../../features/drawing-tools";
 import { cx } from "../../../shared/lib/cx";
-import { Tooltip } from "../../../shared/ui/tooltip/tooltip";
+import { Tooltip } from "../../../shared/ui/tooltip";
 import styles from "./map-toolbar.module.css";
 
 const TOOL_ICONS: Record<ToolId, LucideIcon> = {
@@ -36,6 +36,12 @@ const TOOL_ICONS: Record<ToolId, LucideIcon> = {
   ellipse: Ellipse,
 };
 
+const SEPARATOR_BEFORE_TOOL_IDS: ReadonlySet<ToolId> = new Set([
+  "point",
+  "linestring",
+  "polygon",
+]);
+
 export function MapToolbar() {
   const dispatch = useAppDispatch();
   const activeTool = useAppSelector(selectActiveTool);
@@ -47,10 +53,10 @@ export function MapToolbar() {
       aria-label="Drawing tools"
       aria-orientation="vertical"
     >
-      {TOOL_DEFINITIONS.map((tool, index) => {
+      {TOOL_DEFINITIONS.map((tool) => {
         const Icon = TOOL_ICONS[tool.id];
         const active = tool.id === activeTool;
-        const showSeparator = index === 1 || index === 3 || index === 5;
+        const showSeparator = SEPARATOR_BEFORE_TOOL_IDS.has(tool.id);
 
         return (
           <Fragment key={tool.id}>

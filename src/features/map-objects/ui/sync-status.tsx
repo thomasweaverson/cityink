@@ -4,6 +4,7 @@ import { cx } from "../../../shared/lib/cx";
 import {
   selectAggregateSyncStatus,
   selectSkippedUnsupported,
+  type AggregateSyncStatus,
 } from "../model/sync-slice";
 import styles from "./sync-status.module.css";
 
@@ -12,16 +13,22 @@ interface SyncStatusProps {
   className?: string;
 }
 
+function getSyncLabel(status: AggregateSyncStatus): string {
+  if (status === "saved") {
+    return "Saved";
+  }
+
+  if (status === "saving") {
+    return "Saving…";
+  }
+
+  return "Changes not saved";
+}
+
 export function SyncStatus({ onRetry, className }: SyncStatusProps) {
   const status = useAppSelector(selectAggregateSyncStatus);
   const skippedUnsupported = useAppSelector(selectSkippedUnsupported);
-
-  const label =
-    status === "saved"
-      ? "Saved"
-      : status === "saving"
-        ? "Saving…"
-        : "Changes not saved";
+  const label = getSyncLabel(status);
 
   return (
     <div className={cx(styles.status, className)} data-status={status}>

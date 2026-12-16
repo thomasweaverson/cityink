@@ -42,7 +42,10 @@ export function useMapInstance({
 }: UseMapInstanceOptions): UseMapInstanceResult {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const beforeDestroyRef = useRef(beforeDestroy);
-  beforeDestroyRef.current = beforeDestroy;
+
+  useEffect(() => {
+    beforeDestroyRef.current = beforeDestroy;
+  }, [beforeDestroy]);
 
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -57,6 +60,7 @@ export function useMapInstance({
 
     const initialCamera = loadCameraState(userId);
     let mapInstance: MapLibreMap;
+    let cancelled = false;
 
     try {
       mapInstance = new maplibregl.Map({
@@ -71,11 +75,16 @@ export function useMapInstance({
         maxPitch: MAP_MAX_PITCH,
       });
     } catch {
-      setError("Unable to initialize the map. Your browser may not support WebGL.");
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) {
+          setError("Unable to initialize the map. Your browser may not support WebGL.");
+        }
+      });
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
     let latestCamera: MapCameraState | null = null;
     let saveTimer: number | undefined;
 

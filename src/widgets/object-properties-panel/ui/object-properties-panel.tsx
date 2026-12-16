@@ -1,4 +1,3 @@
-import { useId } from "react";
 import { Trash2 } from "lucide-react";
 import { getToolDefinition } from "../../../features/drawing-tools";
 import {
@@ -6,7 +5,9 @@ import {
   type SelectedObjectPresentation,
   type VisualProperties,
 } from "../../../features/map-objects";
-import { Button } from "../../../shared/ui/button/button";
+import { Button } from "../../../shared/ui/button";
+import { ColorField } from "./color-field";
+import { RangeField } from "./range-field";
 import styles from "./object-properties-panel.module.css";
 
 interface ObjectPropertiesPanelProps {
@@ -15,75 +16,16 @@ interface ObjectPropertiesPanelProps {
   onDelete: () => void;
 }
 
-interface ColorFieldProps {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}
+function getWidthLabel(geometryType: SelectedObjectPresentation["geometryType"]): string {
+  if (geometryType === "Point") {
+    return "Size";
+  }
 
-function ColorField({ label, value, onChange }: ColorFieldProps) {
-  const id = useId();
+  if (geometryType === "Polygon") {
+    return "Outline width";
+  }
 
-  return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
-        {label}
-      </label>
-      <div className={styles.colorControl}>
-        <input
-          id={id}
-          type="color"
-          className={styles.colorInput}
-          value={value}
-          onChange={(event) => onChange(event.currentTarget.value)}
-        />
-        <span className={styles.colorValue}>{value.toUpperCase()}</span>
-      </div>
-    </div>
-  );
-}
-
-interface RangeFieldProps {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  displayValue: string;
-  onChange: (value: number) => void;
-}
-
-function RangeField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  displayValue,
-  onChange,
-}: RangeFieldProps) {
-  const id = useId();
-
-  return (
-    <div className={styles.field}>
-      <div className={styles.fieldHeader}>
-        <label htmlFor={id} className={styles.label}>
-          {label}
-        </label>
-        <span className={styles.value}>{displayValue}</span>
-      </div>
-      <input
-        id={id}
-        type="range"
-        className={styles.range}
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.valueAsNumber)}
-      />
-    </div>
-  );
+  return "Line width";
 }
 
 export function ObjectPropertiesPanel({
@@ -122,13 +64,7 @@ export function ObjectPropertiesPanel({
 
           {fields.includes("width") ? (
             <RangeField
-              label={
-                object.geometryType === "Point"
-                  ? "Size"
-                  : object.geometryType === "Polygon"
-                    ? "Outline width"
-                    : "Line width"
-              }
+              label={getWidthLabel(object.geometryType)}
               value={Math.round(object.style.width)}
               min={1}
               max={object.geometryType === "Point" ? 20 : 16}

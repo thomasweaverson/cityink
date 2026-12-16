@@ -1,13 +1,30 @@
 import { RefreshCw } from "lucide-react";
-import { useGetSessionQuery } from "../../features/auth/api/auth-api";
-import { useLogout } from "../../features/auth/model/use-logout";
-import { useWorkspaceBootstrap } from "../../features/auth/model/use-workspace-bootstrap";
+import {
+  useGetSessionQuery,
+  useLogout,
+  useWorkspaceBootstrap,
+  type WorkspaceBootstrapStage,
+} from "../../features/auth";
 import { useGetMyMapQuery } from "../../entities/map/api/map-api";
 import { useGetMapObjectsQuery } from "../../entities/map-object/api/map-object-api";
-import { Button } from "../../shared/ui/button/button";
-import { PageStatus } from "../../shared/ui/page-status/page-status";
+import { Button } from "../../shared/ui/button";
+import { PageStatus } from "../../shared/ui/page-status";
 import { MapEditor } from "../../widgets/map-editor";
 import styles from "./map-page.module.css";
+
+function getWorkspaceErrorTitle(
+  stage: WorkspaceBootstrapStage | null,
+): string {
+  if (stage === "map") {
+    return "Could not create or load your map";
+  }
+
+  if (stage === "objects") {
+    return "Could not load map objects";
+  }
+
+  return "Could not load your workspace";
+}
 
 export function MapPage() {
   const { status, error, errorStage, retry } = useWorkspaceBootstrap();
@@ -27,12 +44,7 @@ export function MapPage() {
   }
 
   if (status === "error") {
-    const title =
-      errorStage === "map"
-        ? "Could not create or load your map"
-        : errorStage === "objects"
-          ? "Could not load map objects"
-          : "Could not load your workspace";
+    const title = getWorkspaceErrorTitle(errorStage);
 
     return (
       <PageStatus

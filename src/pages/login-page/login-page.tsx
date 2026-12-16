@@ -1,6 +1,5 @@
 import { Link } from "react-router";
-import { AuthLayout } from "../../features/auth/ui/auth-layout";
-import { LoginForm } from "../../features/auth/ui/login-form";
+import { AuthLayout, LoginForm } from "../../features/auth";
 
 export function LoginPage() {
   return (

@@ -1,8 +1,8 @@
 import { LogOut } from "lucide-react";
 import { SyncStatus } from "../../../features/map-objects";
-import { Button } from "../../../shared/ui/button/button";
+import { Button } from "../../../shared/ui/button";
 import { Logo } from "../../../shared/ui/logo";
-import { Tooltip } from "../../../shared/ui/tooltip/tooltip";
+import { Tooltip } from "../../../shared/ui/tooltip";
 import styles from "./map-header.module.css";
 
 interface MapHeaderProps {

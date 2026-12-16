@@ -102,8 +102,25 @@ export function isApiError(error: unknown): error is ApiError {
   );
 }
 
+const DEFAULT_ERROR_MESSAGE = "Unexpected error occurred. Please try again.";
+
+export function toApiError(
+  error: unknown,
+  fallbackMessage = DEFAULT_ERROR_MESSAGE,
+): ApiError {
+  if (isApiError(error)) {
+    return error;
+  }
+
+  return {
+    status: 0,
+    code: "UNKNOWN_ERROR",
+    message: fallbackMessage,
+  };
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (isApiError(error)) return error.message;
   if (error instanceof Error) return error.message;
-  return "Unexpected error occurred. Please try again.";
+  return DEFAULT_ERROR_MESSAGE;
 }

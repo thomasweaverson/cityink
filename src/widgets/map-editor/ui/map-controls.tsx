@@ -2,7 +2,7 @@ import { Compass, Globe, ZoomIn, ZoomOut } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { DEFAULT_CAMERA_STATE } from "../../../features/map-camera";
 import { MAP_MAX_ZOOM, MAP_MIN_ZOOM } from "../../../shared/config/map";
-import { Tooltip } from "../../../shared/ui/tooltip/tooltip";
+import { Tooltip } from "../../../shared/ui/tooltip";
 import styles from "./map-controls.module.css";
 
 interface MapControlsProps {
@@ -10,25 +10,25 @@ interface MapControlsProps {
 }
 
 export function MapControls({ map }: MapControlsProps) {
-  const zoomIn = () => {
+  const handleZoomIn = () => {
     map.easeTo({
       zoom: Math.min(MAP_MAX_ZOOM, map.getZoom() + 1),
       duration: 200,
     });
   };
 
-  const zoomOut = () => {
+  const handleZoomOut = () => {
     map.easeTo({
       zoom: Math.max(MAP_MIN_ZOOM, map.getZoom() - 1),
       duration: 200,
     });
   };
 
-  const resetNorth = () => {
+  const handleResetNorth = () => {
     map.easeTo({ bearing: 0, duration: 300 });
   };
 
-  const resetView = () => {
+  const handleResetView = () => {
     map.easeTo({
       center: DEFAULT_CAMERA_STATE.center,
       zoom: DEFAULT_CAMERA_STATE.zoom,
@@ -46,7 +46,7 @@ export function MapControls({ map }: MapControlsProps) {
             type="button"
             className={styles.controlButton}
             aria-label="Zoom in"
-            onClick={zoomIn}
+            onClick={handleZoomIn}
           >
             <ZoomIn size={18} aria-hidden="true" />
           </button>
@@ -56,7 +56,7 @@ export function MapControls({ map }: MapControlsProps) {
             type="button"
             className={styles.controlButton}
             aria-label="Zoom out"
-            onClick={zoomOut}
+            onClick={handleZoomOut}
           >
             <ZoomOut size={18} aria-hidden="true" />
           </button>
@@ -66,7 +66,7 @@ export function MapControls({ map }: MapControlsProps) {
             type="button"
             className={styles.controlButton}
             aria-label="Reset north"
-            onClick={resetNorth}
+            onClick={handleResetNorth}
           >
             <Compass size={18} aria-hidden="true" />
           </button>
@@ -76,7 +76,7 @@ export function MapControls({ map }: MapControlsProps) {
             type="button"
             className={styles.controlButton}
             aria-label="Reset view"
-            onClick={resetView}
+            onClick={handleResetView}
           >
             <Globe size={18} aria-hidden="true" />
           </button>

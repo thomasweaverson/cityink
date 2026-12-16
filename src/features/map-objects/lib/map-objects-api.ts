@@ -23,7 +23,10 @@ function upsertFeatureInCache(
   );
 }
 
-function removeFeatureFromCache(dispatch: AppDispatch, id: string): void {
+export function removeMapObjectFromCache(
+  dispatch: AppDispatch,
+  id: string,
+): void {
   dispatch(
     mapObjectApi.util.updateQueryData("getMapObjects", undefined, (draft) => {
       const index = draft.findIndex((item) => item.id === id);
@@ -53,7 +56,7 @@ export function createMapObjectsApi(dispatch: AppDispatch): MapObjectsApi {
     },
     deleteObject: async (id: string) => {
       await dispatch(mapObjectApi.endpoints.deleteMapObject.initiate(id)).unwrap();
-      removeFeatureFromCache(dispatch, id);
+      removeMapObjectFromCache(dispatch, id);
     },
   };
 }

@@ -4,7 +4,10 @@ export {
   type MapObjectsSynchronizerOptions,
 } from "./lib/map-objects-synchronizer";
 export { FeatureIdMap } from "./lib/feature-id-map";
-export { createMapObjectsApi } from "./lib/map-objects-api";
+export {
+  createMapObjectsApi,
+  removeMapObjectFromCache,
+} from "./lib/map-objects-api";
 export { SyncStatus } from "./ui/sync-status";
 export {
   getDefaultVisualStyle,
@@ -18,9 +21,9 @@ export {
   toSelectedObjectPresentation,
   type SelectedObjectPresentation,
 } from "./lib/object-presentation";
+export { normalizeGeometryForBackend } from "./lib/geometry-normalization";
+export { sanitizeFeatureProperties } from "./lib/feature-property-sanitization";
 export {
-  normalizeGeometryForBackend,
-  sanitizeFeatureProperties,
   toTerraDrawFeature,
   toWriteInput,
 } from "./lib/terra-draw-feature-adapter";

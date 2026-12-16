@@ -1,21 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
-import { useAppDispatch } from "../../../app/store/hooks";
-import { getApiErrorMessage, isApiError, type ApiError } from "../../../shared/api/api-error";
-import { Button } from "../../../shared/ui/button/button";
-import { Input } from "../../../shared/ui/input/input";
-import { authApi, useSignUpMutation } from "../api/auth-api";
-import { presentAuthError } from "../model/auth-error";
+import { Button } from "../../../shared/ui/button";
+import { Input } from "../../../shared/ui/input";
+import { useSignUpMutation } from "../api/auth-api";
 import { registerSchema, type RegisterFormValues } from "../model/auth-schemas";
+import { useAuthSubmission } from "../model/use-auth-submission";
 import styles from "./auth-form.module.css";
 
 export function RegisterForm() {
-  const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const [signUp, { isLoading }] = useSignUpMutation();
-  const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -25,6 +18,15 @@ export function RegisterForm() {
     resolver: zodResolver(registerSchema),
     defaultValues: { email: "", password: "", confirmPassword: "" },
   });
+  const { serverError, submitCredentials } = useAuthSubmission({
+    mode: "register",
+    submitRequest: signUp,
+    setFieldError: (field, message) => {
+      setError(field, { type: "server", message });
+    },
+    missingSessionMessage:
+      "Account created, but the session could not be verified. Try signing in.",
+  });
 
   const busy = isLoading || isSubmitting;
 
@@ -33,40 +35,7 @@ export function RegisterForm() {
       return;
     }
 
-    setServerError(null);
-
-    try {
-      await signUp({
-        email: values.email.trim(),
-        password: values.password,
-      }).unwrap();
-
-      const session = await dispatch(
-        authApi.endpoints.getSession.initiate(undefined, { forceRefetch: true }),
-      ).unwrap();
-
-      if (!session) {
-        setServerError("Account created, but the session could not be verified. Try signing in.");
-        return;
-      }
-
-      navigate("/map", { replace: true });
-    } catch (error) {
-      const apiError: ApiError = isApiError(error)
-        ? error
-        : {
-            status: 0,
-            code: "UNKNOWN_ERROR",
-            message: getApiErrorMessage(error),
-          };
-      const presentation = presentAuthError(apiError, "register");
-
-      if (presentation.field) {
-        setError(presentation.field, { type: "server", message: presentation.message });
-      } else {
-        setServerError(presentation.message);
-      }
-    }
+    await submitCredentials(values);
   });
 
   return (

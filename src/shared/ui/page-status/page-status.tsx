@@ -1,6 +1,6 @@
 import { AlertCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import { Spinner } from "../spinner/spinner";
+import { Spinner } from "../spinner";
 import styles from "./page-status.module.css";
 
 interface PageStatusProps {

@@ -31,51 +31,35 @@ const RETURN_TO_SELECT_ACTION: ToolControlAction = {
   tool: "select",
 };
 
-const POINT_TOOL_CONTROLS: readonly ToolControlBinding[] = [
-  {
-    id: "point-return-to-select-escape",
-    trigger: { type: "key", key: "Escape" },
-    action: RETURN_TO_SELECT_ACTION,
-    hint: {
-      id: "return-to-select-escape",
-      label: "Back to select",
-      keys: ["Esc"],
+function createReturnToSelectControls(
+  prefix: string,
+): readonly ToolControlBinding[] {
+  return [
+    {
+      id: `${prefix}-return-to-select-escape`,
+      trigger: { type: "key", key: "Escape" },
+      action: RETURN_TO_SELECT_ACTION,
+      hint: {
+        id: "return-to-select-escape",
+        label: "Back to select",
+        keys: ["Esc"],
+      },
     },
-  },
-  {
-    id: "point-return-to-select-right-click",
-    trigger: { type: "pointer", button: "right", gesture: "short-click" },
-    action: RETURN_TO_SELECT_ACTION,
-    hint: {
-      id: "return-to-select-right-click",
-      label: "Back to select",
-      mouseButton: "right",
+    {
+      id: `${prefix}-return-to-select-right-click`,
+      trigger: { type: "pointer", button: "right", gesture: "short-click" },
+      action: RETURN_TO_SELECT_ACTION,
+      hint: {
+        id: "return-to-select-right-click",
+        label: "Back to select",
+        mouseButton: "right",
+      },
     },
-  },
-];
+  ];
+}
 
-const MARKER_TOOL_CONTROLS: readonly ToolControlBinding[] = [
-  {
-    id: "marker-return-to-select-escape",
-    trigger: { type: "key", key: "Escape" },
-    action: RETURN_TO_SELECT_ACTION,
-    hint: {
-      id: "return-to-select-escape",
-      label: "Back to select",
-      keys: ["Esc"],
-    },
-  },
-  {
-    id: "marker-return-to-select-right-click",
-    trigger: { type: "pointer", button: "right", gesture: "short-click" },
-    action: RETURN_TO_SELECT_ACTION,
-    hint: {
-      id: "return-to-select-right-click",
-      label: "Back to select",
-      mouseButton: "right",
-    },
-  },
-];
+const POINT_TOOL_CONTROLS = createReturnToSelectControls("point");
+const MARKER_TOOL_CONTROLS = createReturnToSelectControls("marker");
 
 const SELECT_TOOL_CONTROLS: readonly ToolControlBinding[] = [
   {

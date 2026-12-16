@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from "react-router";
-import { useGetSessionQuery } from "../../features/auth/api/auth-api";
-import { PageStatus } from "../../shared/ui/page-status/page-status";
+import { useGetSessionQuery } from "../../features/auth";
+import { PageStatus } from "../../shared/ui/page-status";
 
 export function GuestRoute() {
   const { data: session, isLoading } = useGetSessionQuery();

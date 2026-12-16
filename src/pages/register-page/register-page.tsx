@@ -1,8 +1,7 @@
 import { Info } from "lucide-react";
 import { Link } from "react-router";
 import { cx } from "../../shared/lib/cx";
-import { AuthLayout } from "../../features/auth/ui/auth-layout";
-import { RegisterForm } from "../../features/auth/ui/register-form";
+import { AuthLayout, RegisterForm } from "../../features/auth";
 import styles from "./register-page.module.css";
 
 function TelegramIcon() {
