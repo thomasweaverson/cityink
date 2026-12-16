@@ -8,6 +8,7 @@ import {
 import { SyncStatus } from "../../../features/map-objects";
 import { cx } from "../../../shared/lib/cx";
 import { Button } from "../../../shared/ui/button/button";
+import { Logo } from "../../../shared/ui/logo";
 import { Tooltip } from "../../../shared/ui/tooltip/tooltip";
 import styles from "./map-header.module.css";
 
@@ -75,10 +76,7 @@ export function MapHeader({
   return (
     <header className={styles.header}>
       <div className={styles.left}>
-        <span className={styles.brandMark} aria-hidden="true">
-          C
-        </span>
-        <span className={styles.brand}>cityink</span>
+        <Logo size="sm" />
         <span className={styles.divider} aria-hidden="true" />
         <span className={styles.mapName} title={mapName}>
           {mapName}

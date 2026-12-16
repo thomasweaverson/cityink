@@ -1,32 +1,29 @@
 import { ArrowRight, Footprints, LineSquiggle, MapPin } from "lucide-react";
-import { Link } from "react-router";
+import { Link, Navigate } from "react-router";
 import { useGetSessionQuery } from "../../features/auth/api/auth-api";
+import { PageStatus } from "../../shared/ui/page-status/page-status";
+import { SiteHeader } from "../../shared/ui/site-header";
 import { MapPreview } from "../../widgets/map-preview";
 import styles from "./welcome-page.module.css";
 
 export function WelcomePage() {
-  const { data: session } = useGetSessionQuery();
-  const startTarget = session ? "/map" : "/register";
+  const { data: session, isLoading } = useGetSessionQuery();
+
+  if (isLoading) {
+    return <PageStatus isLoading title="Checking your session…" />;
+  }
+
+  if (session) {
+    return <Navigate to="/map" replace />;
+  }
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>
-          <span aria-hidden="true" className={styles.brandMark} />
-          cityINK
+      <SiteHeader>
+        <Link to="/login" className={styles.signIn}>
+          Sign in
         </Link>
-        <nav className={styles.nav}>
-          {session ? (
-            <Link to="/map" className={styles.signIn}>
-              Open map
-            </Link>
-          ) : (
-            <Link to="/login" className={styles.signIn}>
-              Sign in
-            </Link>
-          )}
-        </nav>
-      </header>
+      </SiteHeader>
 
       <section className={styles.hero}>
         <div className={styles.copy}>
@@ -34,22 +31,22 @@ export function WelcomePage() {
           <h1 className={styles.title}>
             Walk
             <br />
-            Mark it on the map
+            Fill
+            <br />
+            Remember
           </h1>
           <p className={styles.description}>
             Ink your personal map. Draw where you&apos;ve walked. Trace your
             footsteps, sketch your routes, and color in the cities you explore.
           </p>
           <div className={styles.actions}>
-            <Link to={startTarget} className={styles.primaryLink}>
+            <Link to="/register" className={styles.primaryLink}>
               Get started
               <ArrowRight size={16} aria-hidden="true" />
             </Link>
-            {!session ? (
-              <Link to="/login" className={styles.secondaryLink}>
-                Sign in
-              </Link>
-            ) : null}
+            <Link to="/login" className={styles.secondaryLink}>
+              Sign in
+            </Link>
           </div>
           <ul className={styles.points}>
             <li>
