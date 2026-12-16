@@ -115,7 +115,7 @@ export function MapEditor({
 
     const controller = new TerraDrawController({
       map,
-      markerUrl: "/marker.png",
+      markerUrl: "/marker.svg",
       getDefaultProperties: (mode) =>
         getDefaultPropertiesForMode(mode, drawingSettingsRef.current),
       onSelect: (id) => {

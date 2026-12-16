@@ -1,4 +1,4 @@
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Footprints, LineSquiggle, MapPin } from "lucide-react";
 import { Link } from "react-router";
 import { useGetSessionQuery } from "../../features/auth/api/auth-api";
 import styles from "./welcome-page.module.css";
@@ -11,10 +11,8 @@ export function WelcomePage() {
     <main className={styles.page}>
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
-          <span className={styles.brandMark} aria-hidden="true">
-            C
-          </span>
-          cityink
+          <span aria-hidden="true" className={styles.brandMark} />
+          cityINK
         </Link>
         <nav className={styles.nav}>
           {session ? (
@@ -31,15 +29,15 @@ export function WelcomePage() {
 
       <section className={styles.hero}>
         <div className={styles.copy}>
-          <span className={styles.eyebrow}>Personal world map</span>
+          <span className={styles.eyebrow}>Personal map</span>
           <h1 className={styles.title}>
-            Your world.
+            Walk
             <br />
-            Your marks.
+            Mark it on the map
           </h1>
           <p className={styles.description}>
-            Create your personal map. Mark the places you&apos;ve visited, draw your
-            routes and highlight the areas that matter to you.
+            Ink your personal map. Draw where you&apos;ve walked. Trace your
+            footsteps, sketch your routes, and color in the cities you explore.
           </p>
           <div className={styles.actions}>
             <Link to={startTarget} className={styles.primaryLink}>
@@ -55,11 +53,16 @@ export function WelcomePage() {
           <ul className={styles.points}>
             <li>
               <MapPin size={15} aria-hidden="true" />
+
               Mark places and landmarks
             </li>
             <li>
-              <span className={styles.pointLine} aria-hidden="true" />
+              <LineSquiggle size={15} aria-hidden="true" />
               Draw routes and areas
+            </li>
+            <li>
+              <Footprints size={15} aria-hidden="true" />
+              Go somewhere you’ve never been before
             </li>
           </ul>
         </div>
@@ -84,7 +87,11 @@ export function WelcomePage() {
                   </pattern>
                 </defs>
                 <rect width="520" height="360" fill="#f8fafc" />
-                <rect width="520" height="360" fill="url(#cityink-preview-grid)" />
+                <rect
+                  width="520"
+                  height="360"
+                  fill="url(#cityink-preview-grid)"
+                />
                 <path
                   d="M 36 238 C 104 184 152 226 214 170 C 268 122 330 100 470 132"
                   fill="none"
@@ -108,9 +115,30 @@ export function WelcomePage() {
                   strokeWidth="4"
                   strokeLinecap="round"
                 />
-                <circle cx="122" cy="264" r="8" fill="#4f46e5" stroke="#ffffff" strokeWidth="3" />
-                <circle cx="300" cy="166" r="8" fill="#ffffff" stroke="#4f46e5" strokeWidth="3" />
-                <circle cx="456" cy="146" r="8" fill="#4f46e5" stroke="#ffffff" strokeWidth="3" />
+                <circle
+                  cx="122"
+                  cy="264"
+                  r="8"
+                  fill="#4f46e5"
+                  stroke="#ffffff"
+                  strokeWidth="3"
+                />
+                <circle
+                  cx="300"
+                  cy="166"
+                  r="8"
+                  fill="#ffffff"
+                  stroke="#4f46e5"
+                  strokeWidth="3"
+                />
+                <circle
+                  cx="456"
+                  cy="146"
+                  r="8"
+                  fill="#4f46e5"
+                  stroke="#ffffff"
+                  strokeWidth="3"
+                />
               </svg>
               <div className={styles.previewTools}>
                 <span className={styles.previewToolActive} />

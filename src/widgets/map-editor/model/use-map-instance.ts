@@ -5,13 +5,13 @@ import {
   saveCameraState,
   type MapCameraState,
 } from "../../../features/map-camera";
-import { env } from "../../../shared/config/env";
 import {
   MAP_CAMERA_SAVE_DEBOUNCE_MS,
   MAP_MAX_PITCH,
   MAP_MAX_ZOOM,
   MAP_MIN_ZOOM,
 } from "../../../shared/config/map";
+import { OSM_STYLE } from "../../../shared/config/map-style";
 
 interface UseMapInstanceOptions {
   userId: string;
@@ -61,7 +61,7 @@ export function useMapInstance({
     try {
       mapInstance = new maplibregl.Map({
         container,
-        style: env.mapStyleUrl,
+        style: OSM_STYLE,
         center: initialCamera.center,
         zoom: initialCamera.zoom,
         bearing: initialCamera.bearing,

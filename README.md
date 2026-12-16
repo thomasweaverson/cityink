@@ -29,7 +29,7 @@ All versions in `package.json` are pinned exactly (no `^` or `~`); `package-lock
 - Node.js 24 LTS and npm inside WSL2;
 - a running Backend at `http://localhost:3000` (PostgreSQL via Docker Compose);
 - a free port `5173` (Vite is configured with `strictPort: true`);
-- internet access for OpenFreeMap tiles (`https://tiles.openfreemap.org/styles/liberty`) and for the initial npm dependency installation.
+- internet access for OpenStreetMap Standard Tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) and for the initial npm dependency installation.
 
 ## 1. Installing Node.js in WSL2
 
@@ -60,11 +60,10 @@ Contents of `.env`:
 
 ```env
 VITE_API_URL=http://localhost:3000
-VITE_MAP_STYLE_URL=https://tiles.openfreemap.org/styles/liberty
 ```
 
 - `VITE_API_URL` — Backend address. Do not change it unless necessary: the Backend allows CORS only for `http://localhost:5173`.
-- `VITE_MAP_STYLE_URL` — MapLibre style URL; you can replace it with another free OSM-based style.
+- The map style is built into the frontend (`src/shared/config/map-style.ts`) and uses OpenStreetMap Standard Tiles with a minimal raster MapLibre style.
 - `.env` is added to `.gitignore`; only `.env.example` is stored in the repository.
 
 ## 4. Starting the Backend
@@ -228,6 +227,6 @@ Limitation: real MapLibre WebGL rendering and Terra Draw interaction are not emu
 - **Backend is not running / network error:** session check and bootstrap pages will show a message with a Try again button; check `http://localhost:3000/health`.
 - **CORS / cookies do not work:** the Frontend must be opened at exactly `http://localhost:5173` (the `FRONTEND_URL` value in the Backend `.env`). If you change the port, update `FRONTEND_URL` on the Backend and restart it.
 - **Port 5173 is busy:** Vite exits with an error due to `strictPort: true`; free the port.
-- **Map does not load:** check the availability of `VITE_MAP_STYLE_URL` and internet access; OpenFreeMap requires access to `tiles.openfreemap.org`.
+- **Map does not load:** check internet access; OpenStreetMap Standard Tiles require access to `tile.openstreetmap.org`.
 - **No network in WSL2 (VPN/firewall):** `npm install` and tile loading may not work; disable the VPN or configure the WSL2 network.
 - **Old empty folder `C:\IT\VIBE\cityink`:** after moving the Backend to `cityink-backend`, it can be deleted after restarting the editor/agent that was holding the directory.
