@@ -70,9 +70,7 @@ export function MapPage() {
     <main className={styles.page}>
       <MapEditor
         userId={session.user.id}
-        mapName={map.name}
         userEmail={session.user.email}
-        userName={session.user.name}
         initialObjects={objects}
         onSignOut={() => {
           void logout();

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -12,16 +12,14 @@ import { jsonResponse, mockFetch } from "../helpers/mock-fetch";
 
 vi.mock("../../src/widgets/map-editor", () => ({
   MapEditor: ({
-    mapName,
     userEmail,
     initialObjects,
   }: {
-    mapName: string;
     userEmail: string;
     initialObjects: GeoJsonFeature[];
   }) => (
     <div data-testid="map-editor">
-      {mapName}|{initialObjects.length}|{userEmail}
+      {initialObjects.length}|{userEmail}
     </div>
   ),
 }));
@@ -94,7 +92,7 @@ describe("MapPage workspace loading", () => {
     renderMapPage();
 
     expect(await screen.findByTestId("map-editor")).toHaveTextContent(
-      "My World Map|1|user@example.com",
+      "1|user@example.com",
     );
     expect(
       fetchMock.mock.calls.some(([input]) => {
@@ -129,7 +127,7 @@ describe("MapPage workspace loading", () => {
     renderMapPage();
 
     expect(await screen.findByTestId("map-editor")).toHaveTextContent(
-      "My World Map|0|user@example.com",
+      "0|user@example.com",
     );
     expect(createCalls).toBe(1);
   });
@@ -208,7 +206,7 @@ describe("ObjectPropertiesPanel", () => {
     expect(onStyleChange).toHaveBeenCalledWith({ width: 8 });
   });
 
-  it("shows fill controls for polygons and confirm deletion via dialog", async () => {
+  it("shows fill controls for polygons and deletes immediately without confirmation", async () => {
     const { ObjectPropertiesPanel } = await import(
       "../../src/widgets/object-properties-panel"
     );
@@ -243,17 +241,6 @@ describe("ObjectPropertiesPanel", () => {
     expect(screen.getByLabelText("Fill opacity")).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Delete object" }));
-    let dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByText("Delete object?")).toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-
-    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(onDelete).not.toHaveBeenCalled();
-
-    await userEvent.click(screen.getByRole("button", { name: "Delete object" }));
-    dialog = screen.getByRole("dialog");
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete" }));
 
     expect(onDelete).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

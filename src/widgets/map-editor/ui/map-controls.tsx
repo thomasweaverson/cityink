@@ -1,10 +1,7 @@
-import { Compass, Home, ZoomIn, ZoomOut } from "lucide-react";
+import { Compass, Globe, ZoomIn, ZoomOut } from "lucide-react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { DEFAULT_CAMERA_STATE } from "../../../features/map-camera";
-import {
-  MAP_MAX_ZOOM,
-  MAP_MIN_ZOOM,
-} from "../../../shared/config/map";
+import { MAP_MAX_ZOOM, MAP_MIN_ZOOM } from "../../../shared/config/map";
 import { Tooltip } from "../../../shared/ui/tooltip/tooltip";
 import styles from "./map-controls.module.css";
 
@@ -64,8 +61,6 @@ export function MapControls({ map }: MapControlsProps) {
             <ZoomOut size={18} aria-hidden="true" />
           </button>
         </Tooltip>
-      </div>
-      <div className={styles.group}>
         <Tooltip content="Reset north" side="left">
           <button
             type="button"
@@ -83,7 +78,7 @@ export function MapControls({ map }: MapControlsProps) {
             aria-label="Reset view"
             onClick={resetView}
           >
-            <Home size={18} aria-hidden="true" />
+            <Globe size={18} aria-hidden="true" />
           </button>
         </Tooltip>
       </div>

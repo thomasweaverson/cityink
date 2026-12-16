@@ -1,10 +1,5 @@
 import { useId } from "react";
 import { Trash2 } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "../../../app/store/hooks";
-import {
-  selectDeleteDialogOpen,
-  setDeleteDialogOpen,
-} from "../../../app/store/ui-slice";
 import { getToolDefinition } from "../../../features/drawing-tools";
 import {
   getVisualFields,
@@ -12,7 +7,6 @@ import {
   type VisualProperties,
 } from "../../../features/map-objects";
 import { Button } from "../../../shared/ui/button/button";
-import { Dialog } from "../../../shared/ui/dialog/dialog";
 import styles from "./object-properties-panel.module.css";
 
 interface ObjectPropertiesPanelProps {
@@ -97,17 +91,10 @@ export function ObjectPropertiesPanel({
   onStyleChange,
   onDelete,
 }: ObjectPropertiesPanelProps) {
-  const dispatch = useAppDispatch();
-  const isDeleteDialogOpen = useAppSelector(selectDeleteDialogOpen);
   const tool = getToolDefinition(object.mode);
   const fields = getVisualFields(object.geometryType, object.mode);
   const opacityPercent = Math.round(object.style.opacity * 100);
   const fillOpacityPercent = Math.round(object.style.fillOpacity * 100);
-
-  const handleDeleteConfirmed = () => {
-    dispatch(setDeleteDialogOpen(false));
-    onDelete();
-  };
 
   return (
     <aside className={styles.panel} aria-label="Object properties">
@@ -190,36 +177,12 @@ export function ObjectPropertiesPanel({
           variant="danger"
           size="sm"
           className={styles.deleteButton}
-          onClick={() => dispatch(setDeleteDialogOpen(true))}
+          onClick={onDelete}
         >
           <Trash2 size={14} aria-hidden="true" />
           Delete object
         </Button>
       </div>
-
-      <Dialog
-        open={isDeleteDialogOpen}
-        title="Delete object?"
-        onClose={() => dispatch(setDeleteDialogOpen(false))}
-        footer={
-          <>
-            <Button
-              variant="secondary"
-              onClick={() => dispatch(setDeleteDialogOpen(false))}
-            >
-              Cancel
-            </Button>
-            <Button variant="danger" onClick={handleDeleteConfirmed}>
-              Delete
-            </Button>
-          </>
-        }
-      >
-        <p>
-          This object will be permanently removed from your map. This action cannot be
-          undone.
-        </p>
-      </Dialog>
     </aside>
   );
 }

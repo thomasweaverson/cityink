@@ -127,9 +127,7 @@ function renderEditor(initialObjects: GeoJsonFeature[]) {
       <MemoryRouter>
         <MapEditor
           userId="user-1"
-          mapName="My World Map"
           userEmail="user@example.com"
-          userName="user"
           initialObjects={initialObjects}
           onSignOut={vi.fn()}
           isSigningOut={false}

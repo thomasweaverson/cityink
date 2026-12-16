@@ -45,6 +45,13 @@ export interface TerraDrawControllerOptions {
 const DEFAULT_COLOR: HexColor = "#4f46e5";
 const DEFAULT_FILL_COLOR: HexColor = "#6366f1";
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+const POINT_OUTLINE_COLOR = "#a855f7";
+const POINT_OUTLINE_WIDTH = 2;
+const POINT_OUTLINE_GAP = 4;
+const POINT_SELECTION_OUTLINE_CLASS = "terra-draw-selected-point-outline";
+const MARKER_SELECTION_OUTLINE_CLASS = "terra-draw-selected-marker-outline";
+const SELECTED_MARKER_WIDTH = 34;
+const SELECTED_MARKER_HEIGHT = 42;
 
 function isHexColor(value: unknown): value is HexColor {
   return typeof value === "string" && HEX_COLOR_PATTERN.test(value);
@@ -98,6 +105,19 @@ export class TerraDrawController {
   private readonly map: MapLibreMap;
   private readonly options: TerraDrawControllerOptions;
   private draw: TerraDraw | null = null;
+  private selectedFeatureId: string | null = null;
+  private selectionOutlineElement: HTMLDivElement | null = null;
+  private markerDrag: {
+    pointerId: number;
+    featureId: string;
+    startClientX: number;
+    startClientY: number;
+    startAnchorLngLat: [number, number];
+  } | null = null;
+
+  private readonly handleMapRender = (): void => {
+    this.updateSelectionOutline();
+  };
 
   private readonly handleFinish = (
     id: string | number,
@@ -128,10 +148,14 @@ export class TerraDrawController {
   };
 
   private readonly handleSelect = (id: string | number): void => {
+    this.selectedFeatureId = String(id);
+    this.updateSelectionOutline();
     this.options.onSelect?.(String(id));
   };
 
   private readonly handleDeselect = (): void => {
+    this.selectedFeatureId = null;
+    this.updateSelectionOutline();
     this.options.onSelect?.(null);
   };
 
@@ -140,6 +164,7 @@ export class TerraDrawController {
     type: string,
     context?: TerraDrawChangeContext,
   ): void => {
+    this.updateSelectionOutline();
     this.options.onChange?.(
       ids.map((id) => String(id)),
       this.getFeatures(),
@@ -179,11 +204,15 @@ export class TerraDrawController {
     draw.on("select", this.handleSelect);
     draw.on("deselect", this.handleDeselect);
     draw.on("change", this.handleChange);
+    this.attachSelectionOutline();
     draw.start();
     draw.setMode(initialMode);
   }
 
   stop(): void {
+    this.detachSelectionOutline();
+    this.selectedFeatureId = null;
+
     if (!this.draw) {
       return;
     }
@@ -265,15 +294,281 @@ export class TerraDrawController {
     return { addedIds, rejectedIds };
   }
 
+  deselectFeature(id: string): void {
+    this.draw?.deselectFeature(id);
+  }
+
   updateFeatureProperties(
     id: string,
     properties: Record<string, string | number | boolean | null | undefined>,
   ): void {
     this.draw?.updateFeatureProperties(id, properties);
+    this.updateSelectionOutline();
   }
 
   removeFeatures(ids: string[]): void {
     this.draw?.removeFeatures(ids);
+
+    if (
+      this.selectedFeatureId !== null &&
+      ids.includes(this.selectedFeatureId)
+    ) {
+      this.selectedFeatureId = null;
+    }
+
+    this.updateSelectionOutline();
+  }
+
+  private attachSelectionOutline(): void {
+    if (this.selectionOutlineElement) {
+      return;
+    }
+
+    const element = document.createElement("div");
+    element.className = POINT_SELECTION_OUTLINE_CLASS;
+    element.setAttribute("aria-hidden", "true");
+    Object.assign(element.style, {
+      position: "absolute",
+      top: "0",
+      left: "0",
+      display: "none",
+      pointerEvents: "none",
+      cursor: "grab",
+      userSelect: "none",
+      touchAction: "none",
+      boxSizing: "border-box",
+      borderRadius: "50%",
+      border: `${POINT_OUTLINE_WIDTH}px dashed ${POINT_OUTLINE_COLOR}`,
+      transform: "translate(-50%, -50%)",
+      zIndex: "1",
+    });
+    element.addEventListener("pointerdown", this.handleOutlinePointerDown);
+
+    this.map.getContainer().appendChild(element);
+    this.map.on("render", this.handleMapRender);
+    this.selectionOutlineElement = element;
+  }
+
+  private detachSelectionOutline(): void {
+    this.endMarkerDrag();
+    this.map.off("render", this.handleMapRender);
+
+    if (this.selectionOutlineElement) {
+      this.selectionOutlineElement.removeEventListener(
+        "pointerdown",
+        this.handleOutlinePointerDown,
+      );
+      this.selectionOutlineElement.remove();
+      this.selectionOutlineElement = null;
+    }
+  }
+
+  private readonly handleOutlinePointerDown = (event: PointerEvent): void => {
+    if (event.button !== 0 || !event.isPrimary) {
+      return;
+    }
+
+    if (!this.draw || this.draw.getMode() !== "select") {
+      return;
+    }
+
+    const featureId = this.selectedFeatureId;
+
+    if (!featureId) {
+      return;
+    }
+
+    const feature = this.draw.getSnapshotFeature(featureId);
+    const coordinates = feature?.geometry.type === "Point"
+      ? feature.geometry.coordinates
+      : null;
+
+    if (
+      !feature ||
+      feature.properties?.marker !== true ||
+      !Array.isArray(coordinates) ||
+      typeof coordinates[0] !== "number" ||
+      typeof coordinates[1] !== "number"
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.markerDrag = {
+      pointerId: event.pointerId,
+      featureId,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startAnchorLngLat: [coordinates[0], coordinates[1]],
+    };
+
+    const element = this.selectionOutlineElement;
+
+    if (element) {
+      element.style.cursor = "grabbing";
+
+      try {
+        element.setPointerCapture(event.pointerId);
+      } catch {
+        // Pointer capture may be unavailable; window listeners still track drag.
+      }
+    }
+
+    window.addEventListener("pointermove", this.handleOutlinePointerMove, true);
+    window.addEventListener("pointerup", this.handleOutlinePointerUp, true);
+    window.addEventListener("pointercancel", this.handleOutlinePointerUp, true);
+  };
+
+  private readonly handleOutlinePointerMove = (event: PointerEvent): void => {
+    const drag = this.markerDrag;
+
+    if (!drag || event.pointerId !== drag.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const draw = this.draw;
+
+    if (!draw) {
+      return;
+    }
+
+    const base = this.map.project(drag.startAnchorLngLat);
+    const next = this.map.unproject([
+      base.x + (event.clientX - drag.startClientX),
+      base.y + (event.clientY - drag.startClientY),
+    ]);
+    const coordinate = [
+      Number(next.lng.toFixed(6)),
+      Number(next.lat.toFixed(6)),
+    ] as [number, number];
+
+    draw.updateFeatureGeometry(drag.featureId, {
+      type: "Point",
+      coordinates: coordinate,
+    });
+    this.options.onChange?.(
+      [drag.featureId],
+      this.getFeatures(),
+      "update",
+      undefined,
+    );
+  };
+
+  private readonly handleOutlinePointerUp = (event: PointerEvent): void => {
+    if (!this.markerDrag || event.pointerId !== this.markerDrag.pointerId) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    this.endMarkerDrag();
+  };
+
+  private endMarkerDrag(): void {
+    const drag = this.markerDrag;
+
+    if (!drag) {
+      return;
+    }
+
+    this.markerDrag = null;
+    window.removeEventListener(
+      "pointermove",
+      this.handleOutlinePointerMove,
+      true,
+    );
+    window.removeEventListener("pointerup", this.handleOutlinePointerUp, true);
+    window.removeEventListener(
+      "pointercancel",
+      this.handleOutlinePointerUp,
+      true,
+    );
+
+    const element = this.selectionOutlineElement;
+
+    if (element) {
+      element.style.cursor = "grab";
+
+      try {
+        if (element.hasPointerCapture(drag.pointerId)) {
+          element.releasePointerCapture(drag.pointerId);
+        }
+      } catch {
+        // Pointer capture release is best-effort.
+      }
+    }
+  }
+
+  private updateSelectionOutline(): void {
+    const element = this.selectionOutlineElement;
+
+    if (!element) {
+      return;
+    }
+
+    const selectedId = this.selectedFeatureId;
+    const feature =
+      selectedId !== null ? this.draw?.getSnapshotFeature(selectedId) : undefined;
+
+    if (
+      !feature ||
+      isGuidanceFeature(feature) ||
+      feature.geometry.type !== "Point"
+    ) {
+      element.style.display = "none";
+      return;
+    }
+
+    const coordinates = feature.geometry.coordinates;
+
+    if (
+      !Array.isArray(coordinates) ||
+      typeof coordinates[0] !== "number" ||
+      typeof coordinates[1] !== "number"
+    ) {
+      element.style.display = "none";
+      return;
+    }
+
+    const point = this.map.project([coordinates[0], coordinates[1]]);
+
+    if (feature.properties?.marker === true) {
+      const outlineOffset = SELECTED_MARKER_HEIGHT / 2;
+      const width =
+        SELECTED_MARKER_WIDTH +
+        2 * (POINT_OUTLINE_WIDTH + POINT_OUTLINE_GAP);
+      const height =
+        SELECTED_MARKER_HEIGHT +
+        2 * (POINT_OUTLINE_WIDTH + POINT_OUTLINE_GAP);
+
+      element.className = MARKER_SELECTION_OUTLINE_CLASS;
+      element.style.borderRadius = "0";
+      element.style.pointerEvents = "auto";
+      element.style.display = "block";
+      element.style.left = `${point.x}px`;
+      element.style.top = `${point.y - outlineOffset}px`;
+      element.style.width = `${width}px`;
+      element.style.height = `${height}px`;
+      return;
+    }
+
+    const pointWidth = readNumber(feature, "width", 5, 2, 40);
+    const size =
+      2 * (pointWidth + POINT_OUTLINE_WIDTH + POINT_OUTLINE_GAP);
+
+    element.className = POINT_SELECTION_OUTLINE_CLASS;
+    element.style.borderRadius = "50%";
+    element.style.pointerEvents = "none";
+    element.style.display = "block";
+    element.style.left = `${point.x}px`;
+    element.style.top = `${point.y}px`;
+    element.style.width = `${size}px`;
+    element.style.height = `${size}px`;
   }
 
   private createModes() {
@@ -290,11 +585,14 @@ export class TerraDrawController {
     const readFillOpacity = (feature: GeoJSONStoreFeatures): number =>
       readNumber(feature, "fillOpacity", 0.2, 0, 1);
 
+    const readPointWidth = (feature: GeoJSONStoreFeatures): number =>
+      readNumber(feature, "width", 5, 2, 40);
+
     const pointMode = new TerraDrawPointMode({
       styles: {
         pointColor: readColor,
         pointOpacity: readOpacity,
-        pointWidth: (feature) => readNumber(feature, "width", 5, 2, 40),
+        pointWidth: readPointWidth,
         pointOutlineColor: "#ffffff",
         pointOutlineWidth: 2,
         pointOutlineOpacity: 1,
@@ -396,15 +694,15 @@ export class TerraDrawController {
         },
       },
       styles: {
-        selectedPointColor: "#4f46e5",
-        selectedPointWidth: 7,
-        selectedPointOpacity: 1,
+        selectedPointColor: readColor,
+        selectedPointWidth: readPointWidth,
+        selectedPointOpacity: readOpacity,
         selectedPointOutlineColor: "#ffffff",
         selectedPointOutlineWidth: 2,
         selectedPointOutlineOpacity: 1,
         selectedMarkerUrl: markerUrl,
-        selectedMarkerWidth: 34,
-        selectedMarkerHeight: 42,
+        selectedMarkerWidth: SELECTED_MARKER_WIDTH,
+        selectedMarkerHeight: SELECTED_MARKER_HEIGHT,
         selectedMarkerAnchor: "bottom",
         selectedLineStringColor: "#4f46e5",
         selectedLineStringWidth: 4,

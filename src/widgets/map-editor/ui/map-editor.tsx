@@ -6,9 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../../app/store/hooks";
 import {
   resetUi,
   selectPropertiesPanelOpen,
-  setDeleteDialogOpen,
   setPropertiesPanelOpen,
-  setUserMenuOpen,
 } from "../../../app/store/ui-slice";
 import type { GeoJsonFeature } from "../../../entities/map-object";
 import { mapObjectApi } from "../../../entities/map-object/api/map-object-api";
@@ -18,7 +16,9 @@ import {
   selectActiveTool,
   selectDrawingSettings,
   selectSelectedObjectId,
+  setActiveTool,
   setSelectedObjectId,
+  type ToolControlAction,
 } from "../../../features/drawing-tools";
 import {
   MapObjectsSynchronizer,
@@ -40,14 +40,13 @@ import { MapToolbar } from "../../map-toolbar";
 import { ObjectPropertiesPanel } from "../../object-properties-panel";
 import { TerraDrawController } from "../lib/terra-draw-controller";
 import { useMapInstance } from "../model/use-map-instance";
+import { useToolControls } from "../model/use-tool-controls";
 import { MapControls } from "./map-controls";
 import styles from "./map-editor.module.css";
 
 interface MapEditorProps {
   userId: string;
-  mapName: string;
   userEmail: string;
-  userName: string;
   initialObjects: GeoJsonFeature[];
   onSignOut: () => void;
   isSigningOut: boolean;
@@ -55,9 +54,7 @@ interface MapEditorProps {
 
 export function MapEditor({
   userId,
-  mapName,
   userEmail,
-  userName,
   initialObjects,
   onSignOut,
   isSigningOut,
@@ -108,6 +105,53 @@ export function MapEditor({
     beforeDestroy: stopController,
   });
 
+  const handleDeleteSelected = useCallback(() => {
+    const localId = selectedObjectIdRef.current;
+
+    if (!localId) {
+      return;
+    }
+
+    synchronizerRef.current?.deleteObject(localId);
+  }, []);
+
+  const handleToolControlAction = useCallback(
+    (action: ToolControlAction) => {
+      if (action.type === "set-active-tool") {
+        controllerRef.current?.setMode(action.tool);
+        dispatch(setActiveTool(action.tool));
+        return;
+      }
+
+      if (action.type === "dismiss-selection") {
+        const localId = selectedObjectIdRef.current;
+
+        if (localId) {
+          controllerRef.current?.deselectFeature(localId);
+        } else {
+          dispatch(setPropertiesPanelOpen(false));
+        }
+
+        return;
+      }
+
+      if (action.type === "delete-selection") {
+        handleDeleteSelected();
+      }
+    },
+    [dispatch, handleDeleteSelected],
+  );
+
+  useToolControls({
+    container:
+      map && isEditorReady && typeof map.getContainer === "function"
+        ? map.getContainer()
+        : null,
+    activeTool,
+    enabled: isEditorReady,
+    onAction: handleToolControlAction,
+  });
+
   useEffect(() => {
     if (!map || !isLoaded) {
       return;
@@ -121,11 +165,6 @@ export function MapEditor({
       onSelect: (id) => {
         dispatch(setSelectedObjectId(id));
         dispatch(setPropertiesPanelOpen(id !== null));
-
-        if (id === null) {
-          dispatch(setDeleteDialogOpen(false));
-        }
-
         refreshSelectedPresentation(id);
       },
       onFinish: (id, _feature, context) => {
@@ -205,7 +244,6 @@ export function MapEditor({
         if (selectedObjectIdRef.current === localId) {
           dispatch(setSelectedObjectId(null));
           dispatch(setPropertiesPanelOpen(false));
-          dispatch(setDeleteDialogOpen(false));
           setSelectedPresentation(null);
         }
 
@@ -280,22 +318,6 @@ export function MapEditor({
     [refreshSelectedPresentation],
   );
 
-  const handleDeleteSelected = useCallback(() => {
-    const localId = selectedObjectIdRef.current;
-
-    if (!localId) {
-      return;
-    }
-
-    synchronizerRef.current?.deleteObject(localId);
-    dispatch(setDeleteDialogOpen(false));
-  }, [dispatch]);
-
-  const handleSignOut = useCallback(() => {
-    dispatch(setUserMenuOpen(false));
-    onSignOut();
-  }, [dispatch, onSignOut]);
-
   return (
     <div className={styles.editor}>
       <div ref={containerRef} className={styles.canvas} aria-label="Interactive world map" />
@@ -314,10 +336,8 @@ export function MapEditor({
       ) : null}
 
       <MapHeader
-        mapName={mapName}
         userEmail={userEmail}
-        userName={userName}
-        onSignOut={handleSignOut}
+        onSignOut={onSignOut}
         isSigningOut={isSigningOut}
         onRetrySync={handleRetry}
       />

@@ -15,11 +15,7 @@ import {
   resetSyncState,
   setObjectSyncState,
 } from "../../../src/features/map-objects";
-import {
-  resetUi,
-  setDeleteDialogOpen,
-  setUserMenuOpen,
-} from "../../../src/app/store/ui-slice";
+import { resetUi, setPropertiesPanelOpen } from "../../../src/app/store/ui-slice";
 import { jsonResponse, mockFetch } from "../../helpers/mock-fetch";
 
 function LogoutHarness() {
@@ -64,8 +60,7 @@ beforeEach(() => {
   store.dispatch(
     setObjectSyncState({ localId: "object-1", status: "unsaved", errorMessage: null }),
   );
-  store.dispatch(setUserMenuOpen(true));
-  store.dispatch(setDeleteDialogOpen(true));
+  store.dispatch(setPropertiesPanelOpen(true));
 });
 
 afterEach(() => {
@@ -89,8 +84,7 @@ describe("logout", () => {
     expect(store.getState().editor.activeTool).toBe("select");
     expect(store.getState().editor.selectedObjectId).toBeNull();
     expect(Object.keys(store.getState().mapObjectsSync.objects)).toHaveLength(0);
-    expect(store.getState().ui.isUserMenuOpen).toBe(false);
-    expect(store.getState().ui.isDeleteDialogOpen).toBe(false);
+    expect(store.getState().ui.isPropertiesPanelOpen).toBe(false);
   });
 
   it("shows an error and keeps state when sign out fails with a server error", async () => {

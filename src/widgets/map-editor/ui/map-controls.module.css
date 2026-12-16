@@ -1,7 +1,7 @@
 .controls {
   position: absolute;
   right: var(--panel-offset);
-  bottom: var(--panel-offset);
+  bottom: calc(var(--panel-offset) + var(--space-8));
   z-index: var(--z-panels);
   display: flex;
   flex-direction: column;

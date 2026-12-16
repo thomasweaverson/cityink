@@ -23,3 +23,11 @@ export {
   type EditorState,
 } from "./model/editor-slice";
 export { getDefaultPropertiesForMode } from "./lib/default-properties";
+export {
+  getToolControlBindings,
+  getToolControlHints,
+  type ToolControlAction,
+  type ToolControlBinding,
+  type ToolControlHint,
+  type ToolControlTrigger,
+} from "./model/tool-controls";
