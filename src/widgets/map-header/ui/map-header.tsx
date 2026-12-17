@@ -27,7 +27,7 @@ export function MapHeader({
       </div>
 
       <div className={styles.right}>
-        <SyncStatus onRetry={onRetrySync} />
+        <SyncStatus onRetry={onRetrySync} className={styles.syncStatus} />
 
         <div className={styles.user}>
           <span className={styles.avatar} aria-hidden="true">

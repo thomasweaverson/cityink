@@ -50,6 +50,12 @@
   font-weight: 600;
 }
 
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .hint {
   padding: 10px;
   border-radius: var(--radius-md);
@@ -57,12 +63,6 @@
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
   line-height: 1.5;
-}
-
-.fields {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .fieldHint {
@@ -142,12 +142,15 @@
 }
 
 .footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--color-border);
 }
 
-.deleteButton {
+.footer > button {
   width: 100%;
 }
 

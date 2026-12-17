@@ -4,6 +4,7 @@ import { Spinner } from "../../../shared/ui/spinner";
 import { MapHeader } from "../../map-header";
 import { MapToolbar } from "../../map-toolbar";
 import { ObjectPropertiesPanel } from "../../object-properties-panel";
+import { ToolSettingsPanel } from "../../tool-settings-panel";
 import { useMapEditor } from "../model/use-map-editor";
 import { MapControls } from "./map-controls";
 import { VertexMenu } from "./vertex-menu";
@@ -30,11 +31,13 @@ export function MapEditor({
     isLoaded,
     error,
     isEditorReady,
+    activeTool,
     isPropertiesPanelOpen,
     selectedPresentation,
     vertexMenu,
     handleRetry,
     handleStyleChange,
+    handleResetStyle,
     handleDeleteSelected,
     handleDeleteVertex,
   } = useMapEditor({ userId, initialObjects });
@@ -70,13 +73,19 @@ export function MapEditor({
 
       {isEditorReady ? <MapToolbar /> : null}
 
-      {isEditorReady && selectedPresentation && isPropertiesPanelOpen ? (
+      {isEditorReady &&
+      activeTool === "select" &&
+      selectedPresentation &&
+      isPropertiesPanelOpen ? (
         <ObjectPropertiesPanel
           object={selectedPresentation}
           onStyleChange={handleStyleChange}
+          onReset={() => handleResetStyle(selectedPresentation.geometryType)}
           onDelete={handleDeleteSelected}
         />
       ) : null}
+
+      {isEditorReady && activeTool !== "select" ? <ToolSettingsPanel /> : null}
 
       {isEditorReady && map && vertexMenu ? (
         <VertexMenu

@@ -1,5 +1,5 @@
 import { useId } from "react";
-import styles from "./object-properties-panel.module.css";
+import styles from "./properties-panel.module.css";
 
 interface RangeFieldProps {
   label: string;

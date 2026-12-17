@@ -1,16 +1,28 @@
 import { describe, expect, it } from "vitest";
 import {
+  getDefaultDrawingSettings,
   getDefaultPropertiesForMode,
   type DrawingSettings,
+  type ToolSettingsMap,
 } from "../../../src/features/drawing-tools";
 
-const settings: DrawingSettings = {
-  color: "#4f46e5",
-  width: 3,
-  opacity: 1,
-  fillColor: "#6366f1",
-  fillOpacity: 0.2,
+const pointSettings: DrawingSettings = getDefaultDrawingSettings("point");
+const baseSettings: DrawingSettings = getDefaultDrawingSettings("polygon");
+const markerSettings: DrawingSettings = {
+  ...baseSettings,
   markerIcon: "star",
+};
+
+const settings: ToolSettingsMap = {
+  select: baseSettings,
+  point: pointSettings,
+  marker: markerSettings,
+  linestring: baseSettings,
+  polygon: baseSettings,
+  rectangle: baseSettings,
+  "angled-rectangle": baseSettings,
+  circle: baseSettings,
+  ellipse: baseSettings,
 };
 
 describe("default drawing properties", () => {
@@ -20,17 +32,38 @@ describe("default drawing properties", () => {
     });
   });
 
-  it("keeps existing defaults for other tools", () => {
+  it("uses each tool's own saved settings", () => {
     expect(getDefaultPropertiesForMode("point", settings)).toEqual({
-      color: "#4f46e5",
+      color: pointSettings.color,
       width: 5,
       opacity: 1,
     });
     expect(getDefaultPropertiesForMode("polygon", settings)).toEqual({
-      color: "#4f46e5",
+      color: baseSettings.color,
       width: 3,
       opacity: 1,
-      fillColor: "#6366f1",
+      fillColor: baseSettings.fillColor,
+      fillOpacity: 0.2,
+    });
+  });
+
+  it("uses the active tool settings independently from other tools", () => {
+    const customized: ToolSettingsMap = {
+      ...settings,
+      point: { ...settings.point, color: "#ff0000", width: 9 },
+      polygon: { ...settings.polygon, fillColor: "#00ff00" },
+    };
+
+    expect(getDefaultPropertiesForMode("point", customized)).toEqual({
+      color: "#ff0000",
+      width: 9,
+      opacity: 1,
+    });
+    expect(getDefaultPropertiesForMode("polygon", customized)).toEqual({
+      color: baseSettings.color,
+      width: 3,
+      opacity: 1,
+      fillColor: "#00ff00",
       fillOpacity: 0.2,
     });
   });

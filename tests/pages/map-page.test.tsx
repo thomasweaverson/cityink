@@ -186,6 +186,7 @@ describe("ObjectPropertiesPanel", () => {
             },
           }}
           onStyleChange={onStyleChange}
+          onReset={vi.fn()}
           onDelete={onDelete}
         />
       </Provider>,
@@ -231,6 +232,7 @@ describe("ObjectPropertiesPanel", () => {
             },
           }}
           onStyleChange={onStyleChange}
+          onReset={vi.fn()}
           onDelete={onDelete}
         />
       </Provider>,
@@ -271,6 +273,7 @@ describe("ObjectPropertiesPanel", () => {
             },
           }}
           onStyleChange={onStyleChange}
+          onReset={vi.fn()}
           onDelete={vi.fn()}
         />
       </Provider>,

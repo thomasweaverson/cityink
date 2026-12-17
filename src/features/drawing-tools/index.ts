@@ -9,18 +9,22 @@ export {
 } from "./model/tools";
 export {
   editorReducer,
+  getDefaultDrawingSettings,
   setActiveTool,
-  setDrawingSettings,
+  setToolSettings,
+  resetToolSettings,
   setIsDrawing,
   setSelectedObjectId,
   resetEditor,
   selectActiveTool,
-  selectDrawingSettings,
+  selectActiveToolSettings,
   selectEditorState,
   selectIsDrawing,
   selectSelectedObjectId,
+  selectToolSettings,
   type DrawingSettings,
   type EditorState,
+  type ToolSettingsMap,
 } from "./model/editor-slice";
 export { getDefaultPropertiesForMode } from "./lib/default-properties";
 export {

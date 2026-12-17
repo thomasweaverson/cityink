@@ -21,7 +21,7 @@ export interface VisualProperties {
   markerIcon: MarkerIconId;
 }
 
-type SimpleGeometryType = "Point" | "LineString" | "Polygon";
+export type SimpleGeometryType = "Point" | "LineString" | "Polygon";
 
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
@@ -91,6 +91,20 @@ export function readVisualStyle(
     ),
     markerIcon: readMarkerIconId(properties?.markerIcon),
   };
+}
+
+export function getWidthFieldLabel(
+  geometryType: SimpleGeometryType,
+): string {
+  if (geometryType === "Point") {
+    return "Size";
+  }
+
+  if (geometryType === "Polygon") {
+    return "Outline width";
+  }
+
+  return "Line width";
 }
 
 export function getVisualFields(

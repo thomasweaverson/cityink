@@ -12,15 +12,17 @@ import {
   getDefaultPropertiesForMode,
   resetEditor,
   selectActiveTool,
-  selectDrawingSettings,
+  selectToolSettings,
   selectSelectedObjectId,
   setActiveTool,
   setSelectedObjectId,
   type ToolControlAction,
+  type ToolId,
 } from "../../../features/drawing-tools";
 import {
   MapObjectsSynchronizer,
   createMapObjectsApi,
+  getDefaultVisualStyle,
   removeMapObjectFromCache,
   removeObjectSyncState,
   resetSyncState,
@@ -52,11 +54,15 @@ interface UseMapEditorResult {
   isLoaded: boolean;
   error: string | null;
   isEditorReady: boolean;
+  activeTool: ToolId;
   isPropertiesPanelOpen: boolean;
   selectedPresentation: SelectedObjectPresentation | null;
   vertexMenu: VertexMenuState | null;
   handleRetry: () => void;
   handleStyleChange: (patch: Partial<VisualProperties>) => void;
+  handleResetStyle: (
+    geometryType: SelectedObjectPresentation["geometryType"],
+  ) => void;
   handleDeleteSelected: () => void;
   handleDeleteVertex: () => void;
 }
@@ -68,7 +74,7 @@ export function useMapEditor({
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const activeTool = useAppSelector(selectActiveTool);
-  const drawingSettings = useAppSelector(selectDrawingSettings);
+  const toolSettings = useAppSelector(selectToolSettings);
   const selectedObjectId = useAppSelector(selectSelectedObjectId);
   const isPropertiesPanelOpen = useAppSelector(selectPropertiesPanelOpen);
 
@@ -78,16 +84,16 @@ export function useMapEditor({
     useState<SelectedObjectPresentation | null>(null);
 
   const activeToolRef = useRef(activeTool);
-  const drawingSettingsRef = useRef(drawingSettings);
+  const toolSettingsRef = useRef(toolSettings);
   const selectedObjectIdRef = useRef(selectedObjectId);
   const initialObjectsRef = useRef(initialObjects);
 
   useEffect(() => {
     activeToolRef.current = activeTool;
-    drawingSettingsRef.current = drawingSettings;
+    toolSettingsRef.current = toolSettings;
     selectedObjectIdRef.current = selectedObjectId;
     initialObjectsRef.current = initialObjects;
-  }, [activeTool, drawingSettings, selectedObjectId, initialObjects]);
+  }, [activeTool, toolSettings, selectedObjectId, initialObjects]);
 
   const stopController = useCallback(() => {
     synchronizerRef.current?.dispose();
@@ -191,7 +197,7 @@ export function useMapEditor({
     const controller = new TerraDrawController({
       map,
       getDefaultProperties: (mode) =>
-        getDefaultPropertiesForMode(mode, drawingSettingsRef.current),
+        getDefaultPropertiesForMode(mode, toolSettingsRef.current),
       onSelect: (id) => {
         dispatch(setSelectedObjectId(id));
         dispatch(setPropertiesPanelOpen(id !== null));
@@ -328,17 +334,26 @@ export function useMapEditor({
     [refreshSelectedPresentation],
   );
 
+  const handleResetStyle = useCallback(
+    (geometryType: SelectedObjectPresentation["geometryType"]) => {
+      handleStyleChange(getDefaultVisualStyle(geometryType));
+    },
+    [handleStyleChange],
+  );
+
   return {
     containerRef,
     map,
     isLoaded,
     error,
     isEditorReady,
+    activeTool,
     isPropertiesPanelOpen,
     selectedPresentation,
     vertexMenu,
     handleRetry,
     handleStyleChange,
+    handleResetStyle,
     handleDeleteSelected,
     handleDeleteVertex,
   };

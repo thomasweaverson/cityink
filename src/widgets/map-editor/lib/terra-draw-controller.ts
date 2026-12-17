@@ -6,6 +6,7 @@ import {
   type IdStrategy,
 } from "terra-draw";
 import type { ToolId } from "../../../features/drawing-tools";
+import { ObjectHoverCursor } from "./object-hover-cursor";
 import { SelectionOutline } from "./selection-outline";
 import { isGuidanceFeature } from "./terra-draw-feature-utils";
 import {
@@ -48,6 +49,7 @@ export class TerraDrawController {
   private readonly map: MapLibreMap;
   private readonly options: TerraDrawControllerOptions;
   private readonly selectionOutline: SelectionOutline;
+  private readonly hoverCursor: ObjectHoverCursor;
   private draw: TerraDraw | null = null;
   private lineStringMode:
     | ReturnType<typeof createTerraDrawModes>["lineStringMode"]
@@ -131,6 +133,11 @@ export class TerraDrawController {
         );
       },
     });
+    this.hoverCursor = new ObjectHoverCursor({
+      map: this.map,
+      getDraw: () => this.draw,
+      getSelectedFeatureId: () => this.selectedFeatureId,
+    });
   }
 
   start(initialMode: ToolId): void {
@@ -148,7 +155,9 @@ export class TerraDrawController {
       getId: () => crypto.randomUUID(),
     };
 
-    const { modes, lineStringMode, polygonMode } = createTerraDrawModes();
+    const { modes, lineStringMode, polygonMode } = createTerraDrawModes(
+      this.options.getDefaultProperties,
+    );
     const draw = new TerraDraw({
       adapter,
       modes,
@@ -165,10 +174,12 @@ export class TerraDrawController {
     this.selectionOutline.attach();
     draw.start();
     draw.setMode(initialMode);
+    this.hoverCursor.attach();
   }
 
   stop(): void {
     this.selectionOutline.detach();
+    this.hoverCursor.detach();
     this.selectedFeatureId = null;
     this.lineStringMode = null;
     this.polygonMode = null;
@@ -192,6 +203,7 @@ export class TerraDrawController {
     }
 
     if (this.draw.getMode() !== mode) {
+      this.hoverCursor.reset();
       this.draw.setMode(mode);
     }
   }

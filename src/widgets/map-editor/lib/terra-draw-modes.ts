@@ -13,34 +13,97 @@ import {
 } from "terra-draw";
 import {
   getMarkerIconUrl,
+  isMarkerIconId,
   readMarkerIconId,
 } from "../../../features/marker-icons";
 import {
   DEFAULT_COLOR,
   DEFAULT_FILL_COLOR,
-  readHexColor,
-  readNumber,
+  isHexColor,
   SELECTED_MARKER_HEIGHT,
   SELECTED_MARKER_WIDTH,
 } from "./terra-draw-style";
 
 export const DRAWING_FINISH_KEY = "Enter";
 
-export function createTerraDrawModes() {
-  const readMarkerUrl = (feature: GeoJSONStoreFeatures): string =>
-    getMarkerIconUrl(readMarkerIconId(feature.properties?.markerIcon));
+type DefaultPropertiesResolver = (
+  mode: string,
+) => Record<string, string | number | boolean | null>;
+
+const EMPTY_DEFAULTS: Record<string, string | number | boolean | null> = {};
+
+export function createTerraDrawModes(
+  getDefaultProperties: DefaultPropertiesResolver = () => EMPTY_DEFAULTS,
+) {
+  const readModeDefault = (
+    feature: GeoJSONStoreFeatures,
+    key: string,
+  ): string | number | boolean | null | undefined => {
+    const mode = feature.properties?.mode;
+
+    return typeof mode === "string"
+      ? getDefaultProperties(mode)[key]
+      : undefined;
+  };
+
+  const readColorStyle = (
+    feature: GeoJSONStoreFeatures,
+    key: string,
+    fallback: HexColor,
+  ): HexColor => {
+    const ownValue = feature.properties?.[key];
+
+    if (isHexColor(ownValue)) {
+      return ownValue;
+    }
+
+    const defaultValue = readModeDefault(feature, key);
+
+    return isHexColor(defaultValue) ? defaultValue : fallback;
+  };
+
+  const readNumberStyle = (
+    feature: GeoJSONStoreFeatures,
+    key: string,
+    fallback: number,
+    min: number,
+    max: number,
+  ): number => {
+    const ownValue = feature.properties?.[key];
+
+    if (typeof ownValue === "number" && Number.isFinite(ownValue)) {
+      return Math.min(max, Math.max(min, ownValue));
+    }
+
+    const defaultValue = readModeDefault(feature, key);
+
+    if (typeof defaultValue === "number" && Number.isFinite(defaultValue)) {
+      return Math.min(max, Math.max(min, defaultValue));
+    }
+
+    return fallback;
+  };
+
+  const readMarkerUrl = (feature: GeoJSONStoreFeatures): string => {
+    const ownIcon = feature.properties?.markerIcon;
+    const icon = isMarkerIconId(ownIcon)
+      ? ownIcon
+      : readMarkerIconId(readModeDefault(feature, "markerIcon"));
+
+    return getMarkerIconUrl(icon);
+  };
   const readColor = (feature: GeoJSONStoreFeatures): HexColor =>
-    readHexColor(feature, "color", DEFAULT_COLOR);
+    readColorStyle(feature, "color", DEFAULT_COLOR);
   const readFillColor = (feature: GeoJSONStoreFeatures): HexColor =>
-    readHexColor(feature, "fillColor", DEFAULT_FILL_COLOR);
+    readColorStyle(feature, "fillColor", DEFAULT_FILL_COLOR);
   const readOpacity = (feature: GeoJSONStoreFeatures): number =>
-    readNumber(feature, "opacity", 1, 0, 1);
+    readNumberStyle(feature, "opacity", 1, 0, 1);
   const readWidth = (feature: GeoJSONStoreFeatures): number =>
-    readNumber(feature, "width", 3, 1, 28);
+    readNumberStyle(feature, "width", 3, 1, 28);
   const readFillOpacity = (feature: GeoJSONStoreFeatures): number =>
-    readNumber(feature, "fillOpacity", 0.2, 0, 1);
+    readNumberStyle(feature, "fillOpacity", 0.2, 0, 1);
   const readPointWidth = (feature: GeoJSONStoreFeatures): number =>
-    readNumber(feature, "width", 5, 2, 40);
+    readNumberStyle(feature, "width", 5, 2, 40);
 
   const pointMode = new TerraDrawPointMode({
     styles: {
@@ -94,12 +157,20 @@ export function createTerraDrawModes() {
 
   const selectMode = new TerraDrawSelectMode({
     keyEvents: null,
+    cursors: {
+      pointerOverFeature: "move",
+      pointerOverCoordinate: "move",
+      dragStart: "grabbing",
+      dragEnd: "move",
+      insertMidpoint: "copy",
+    },
     flags: {
       point: { feature: { draggable: true } },
       marker: { feature: { draggable: true } },
       linestring: {
         feature: {
           draggable: true,
+          selfIntersectable: true,
           coordinates: {
             draggable: true,
             midpoints: { draggable: true },

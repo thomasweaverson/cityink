@@ -1,37 +1,32 @@
-import { Trash2 } from "lucide-react";
+import { RotateCcw, Trash2 } from "lucide-react";
 import { getToolDefinition } from "../../../features/drawing-tools";
 import { MarkerIconPicker } from "../../../features/marker-icons";
 import {
   getVisualFields,
+  getWidthFieldLabel,
   type SelectedObjectPresentation,
   type VisualProperties,
 } from "../../../features/map-objects";
 import { Button } from "../../../shared/ui/button";
-import { ColorField } from "./color-field";
-import { RangeField } from "./range-field";
-import styles from "./object-properties-panel.module.css";
+import {
+  ColorField,
+  PropertiesPanel,
+  PropertiesPanelField,
+  PropertiesPanelHint,
+  RangeField,
+} from "../../../shared/ui/properties-panel";
 
 interface ObjectPropertiesPanelProps {
   object: SelectedObjectPresentation;
   onStyleChange: (patch: Partial<VisualProperties>) => void;
+  onReset: () => void;
   onDelete: () => void;
-}
-
-function getWidthLabel(geometryType: SelectedObjectPresentation["geometryType"]): string {
-  if (geometryType === "Point") {
-    return "Size";
-  }
-
-  if (geometryType === "Polygon") {
-    return "Outline width";
-  }
-
-  return "Line width";
 }
 
 export function ObjectPropertiesPanel({
   object,
   onStyleChange,
+  onReset,
   onDelete,
 }: ObjectPropertiesPanelProps) {
   const tool = getToolDefinition(object.mode);
@@ -40,32 +35,40 @@ export function ObjectPropertiesPanel({
   const fillOpacityPercent = Math.round(object.style.fillOpacity * 100);
 
   return (
-    <aside className={styles.panel} aria-label="Object properties">
-      <div className={styles.header}>
-        <div>
-          <span className={styles.eyebrow}>Selected object</span>
-          <h2 className={styles.title}>{tool.label}</h2>
-        </div>
-        <span className={styles.typeBadge}>{object.geometryType}</span>
-      </div>
-
+    <PropertiesPanel
+      eyebrow="Selected object"
+      title={tool.label}
+      badge={object.geometryType}
+      ariaLabel="Object properties"
+      footer={
+        <>
+          <Button variant="secondary" size="sm" onClick={onReset}>
+            <RotateCcw size={14} aria-hidden="true" />
+            Reset to defaults
+          </Button>
+          <Button variant="danger" size="sm" onClick={onDelete}>
+            <Trash2 size={14} aria-hidden="true" />
+            Delete object
+          </Button>
+        </>
+      }
+    >
       {fields.length === 0 ? (
-        <p className={styles.hint}>
+        <PropertiesPanelHint>
           This object has no editable style properties.
-        </p>
+        </PropertiesPanelHint>
       ) : (
-        <div className={styles.fields}>
+        <>
           {fields.includes("markerIcon") ? (
-            <div className={styles.field}>
-              <span className={styles.label}>Icon</span>
+            <PropertiesPanelField
+              label="Icon"
+              hint="Drag the marker to change its position."
+            >
               <MarkerIconPicker
                 value={object.style.markerIcon}
                 onChange={(markerIcon) => onStyleChange({ markerIcon })}
               />
-              <p className={styles.fieldHint}>
-                Drag the marker to change its position.
-              </p>
-            </div>
+            </PropertiesPanelField>
           ) : null}
 
           {fields.includes("color") ? (
@@ -78,7 +81,7 @@ export function ObjectPropertiesPanel({
 
           {fields.includes("width") ? (
             <RangeField
-              label={getWidthLabel(object.geometryType)}
+              label={getWidthFieldLabel(object.geometryType)}
               value={Math.round(object.style.width)}
               min={1}
               max={object.geometryType === "Point" ? 20 : 16}
@@ -119,20 +122,8 @@ export function ObjectPropertiesPanel({
               onChange={(value) => onStyleChange({ fillOpacity: value / 100 })}
             />
           ) : null}
-        </div>
+        </>
       )}
-
-      <div className={styles.footer}>
-        <Button
-          variant="danger"
-          size="sm"
-          className={styles.deleteButton}
-          onClick={onDelete}
-        >
-          <Trash2 size={14} aria-hidden="true" />
-          Delete object
-        </Button>
-      </div>
-    </aside>
+    </PropertiesPanel>
   );
 }

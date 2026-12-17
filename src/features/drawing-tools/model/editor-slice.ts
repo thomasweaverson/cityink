@@ -14,14 +14,16 @@ export interface DrawingSettings {
   markerIcon: MarkerIconId;
 }
 
+export type ToolSettingsMap = Readonly<Record<ToolId, DrawingSettings>>;
+
 export interface EditorState {
   activeTool: ToolId;
   selectedObjectId: string | null;
   isDrawing: boolean;
-  drawingSettings: DrawingSettings;
+  toolSettings: Record<ToolId, DrawingSettings>;
 }
 
-const DEFAULT_DRAWING_SETTINGS: DrawingSettings = {
+const BASE_DRAWING_SETTINGS: DrawingSettings = {
   color: "#4f46e5",
   width: 3,
   opacity: 1,
@@ -30,11 +32,36 @@ const DEFAULT_DRAWING_SETTINGS: DrawingSettings = {
   markerIcon: DEFAULT_MARKER_ICON_ID,
 };
 
+const POINT_DRAWING_SETTINGS: DrawingSettings = {
+  ...BASE_DRAWING_SETTINGS,
+  width: 5,
+};
+
+export function getDefaultDrawingSettings(tool: ToolId): DrawingSettings {
+  return tool === "point"
+    ? { ...POINT_DRAWING_SETTINGS }
+    : { ...BASE_DRAWING_SETTINGS };
+}
+
+function createDefaultToolSettings(): Record<ToolId, DrawingSettings> {
+  return {
+    select: getDefaultDrawingSettings("select"),
+    point: getDefaultDrawingSettings("point"),
+    marker: getDefaultDrawingSettings("marker"),
+    linestring: getDefaultDrawingSettings("linestring"),
+    polygon: getDefaultDrawingSettings("polygon"),
+    rectangle: getDefaultDrawingSettings("rectangle"),
+    "angled-rectangle": getDefaultDrawingSettings("angled-rectangle"),
+    circle: getDefaultDrawingSettings("circle"),
+    ellipse: getDefaultDrawingSettings("ellipse"),
+  };
+}
+
 const initialState: EditorState = {
   activeTool: DEFAULT_TOOL_ID,
   selectedObjectId: null,
   isDrawing: false,
-  drawingSettings: DEFAULT_DRAWING_SETTINGS,
+  toolSettings: createDefaultToolSettings(),
 };
 
 const editorSlice = createSlice({
@@ -51,11 +78,20 @@ const editorSlice = createSlice({
     setIsDrawing(state, action: PayloadAction<boolean>) {
       state.isDrawing = action.payload;
     },
-    setDrawingSettings(
+    setToolSettings(
       state,
-      action: PayloadAction<Partial<DrawingSettings>>,
+      action: PayloadAction<{
+        tool: ToolId;
+        patch: Partial<DrawingSettings>;
+      }>,
     ) {
-      state.drawingSettings = { ...state.drawingSettings, ...action.payload };
+      const { tool, patch } = action.payload;
+      state.toolSettings[tool] = { ...state.toolSettings[tool], ...patch };
+    },
+    resetToolSettings(state, action: PayloadAction<ToolId>) {
+      state.toolSettings[action.payload] = getDefaultDrawingSettings(
+        action.payload,
+      );
     },
     resetEditor() {
       return initialState;
@@ -67,7 +103,8 @@ export const {
   setActiveTool,
   setSelectedObjectId,
   setIsDrawing,
-  setDrawingSettings,
+  setToolSettings,
+  resetToolSettings,
   resetEditor,
 } = editorSlice.actions;
 
@@ -89,5 +126,10 @@ export const selectSelectedObjectId = (state: EditorRootState): string | null =>
 export const selectIsDrawing = (state: EditorRootState): boolean =>
   state.editor.isDrawing;
 
-export const selectDrawingSettings = (state: EditorRootState): DrawingSettings =>
-  state.editor.drawingSettings;
+export const selectToolSettings = (
+  state: EditorRootState,
+): ToolSettingsMap => state.editor.toolSettings;
+
+export const selectActiveToolSettings = (
+  state: EditorRootState,
+): DrawingSettings => state.editor.toolSettings[state.editor.activeTool];

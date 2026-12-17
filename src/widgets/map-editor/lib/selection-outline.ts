@@ -53,7 +53,7 @@ export class SelectionOutline {
       left: "0",
       display: "none",
       pointerEvents: "none",
-      cursor: "grab",
+      cursor: "move",
       userSelect: "none",
       touchAction: "none",
       boxSizing: "border-box",
@@ -262,7 +262,7 @@ export class SelectionOutline {
     const element = this.element;
 
     if (element) {
-      element.style.cursor = "grab";
+      element.style.cursor = "move";
 
       try {
         if (element.hasPointerCapture(drag.pointerId)) {

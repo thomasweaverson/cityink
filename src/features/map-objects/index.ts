@@ -12,8 +12,10 @@ export { SyncStatus } from "./ui/sync-status";
 export {
   getDefaultVisualStyle,
   getVisualFields,
+  getWidthFieldLabel,
   isHexColorString,
   readVisualStyle,
+  type SimpleGeometryType,
   type VisualProperties,
   type VisualPropertyKey,
 } from "./lib/visual-style";

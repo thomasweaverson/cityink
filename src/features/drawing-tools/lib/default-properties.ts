@@ -1,9 +1,19 @@
-import type { DrawingSettings } from "../model/editor-slice";
+import type {
+  DrawingSettings,
+  ToolSettingsMap,
+} from "../model/editor-slice";
+import { isToolId } from "../model/tools";
 
 export function getDefaultPropertiesForMode(
   mode: string,
-  settings: DrawingSettings,
+  toolSettings: ToolSettingsMap,
 ): Record<string, string | number | boolean | null> {
+  if (!isToolId(mode)) {
+    return {};
+  }
+
+  const settings: DrawingSettings = toolSettings[mode];
+
   if (mode === "marker") {
     return {
       markerIcon: settings.markerIcon,
@@ -13,7 +23,7 @@ export function getDefaultPropertiesForMode(
   if (mode === "point") {
     return {
       color: settings.color,
-      width: Math.max(4, Math.round(settings.width) + 2),
+      width: settings.width,
       opacity: settings.opacity,
     };
   }

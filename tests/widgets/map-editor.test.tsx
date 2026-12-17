@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GeoJsonFeature, MapObjectWriteInput } from "../../src/entities/map-object";
 import { store } from "../../src/app/store/store";
+import { resetEditor } from "../../src/features/drawing-tools";
 import { baseApi } from "../../src/shared/api/base-api";
 import { MapEditor } from "../../src/widgets/map-editor";
 import { jsonResponse, mockFetch } from "../helpers/mock-fetch";
@@ -155,6 +156,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   mockState.instances.length = 0;
   store.dispatch(baseApi.util.resetApiState());
+  store.dispatch(resetEditor());
 });
 
 afterEach(() => {
