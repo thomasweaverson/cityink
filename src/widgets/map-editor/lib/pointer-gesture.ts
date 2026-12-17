@@ -1,0 +1,2 @@
+export const SHORT_CLICK_MAX_DURATION_MS = 400;
+export const SHORT_CLICK_MAX_MOVE_PX = 6;

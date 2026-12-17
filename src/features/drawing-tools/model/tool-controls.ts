@@ -9,6 +9,7 @@ export type ToolControlAction =
       type: "set-active-tool";
       tool: ToolId;
     }
+  | { type: "finish-drawing-or-return-to-select" }
   | { type: "dismiss-selection" }
   | { type: "delete-selection" };
 
@@ -31,35 +32,54 @@ const RETURN_TO_SELECT_ACTION: ToolControlAction = {
   tool: "select",
 };
 
-function createReturnToSelectControls(
+const FINISH_DRAWING_ACTION: ToolControlAction = {
+  type: "finish-drawing-or-return-to-select",
+};
+
+function createDismissControls(
   prefix: string,
+  action: ToolControlAction,
+  label: string,
 ): readonly ToolControlBinding[] {
   return [
     {
-      id: `${prefix}-return-to-select-escape`,
+      id: `${prefix}-dismiss-escape`,
       trigger: { type: "key", key: "Escape" },
-      action: RETURN_TO_SELECT_ACTION,
+      action,
       hint: {
         id: "return-to-select-escape",
-        label: "Back to select",
+        label,
         keys: ["Esc"],
       },
     },
     {
-      id: `${prefix}-return-to-select-right-click`,
+      id: `${prefix}-dismiss-right-click`,
       trigger: { type: "pointer", button: "right", gesture: "short-click" },
-      action: RETURN_TO_SELECT_ACTION,
+      action,
       hint: {
         id: "return-to-select-right-click",
-        label: "Back to select",
+        label,
         mouseButton: "right",
       },
     },
   ];
 }
 
-const POINT_TOOL_CONTROLS = createReturnToSelectControls("point");
-const MARKER_TOOL_CONTROLS = createReturnToSelectControls("marker");
+const POINT_TOOL_CONTROLS = createDismissControls(
+  "point",
+  RETURN_TO_SELECT_ACTION,
+  "Back to select",
+);
+const MARKER_TOOL_CONTROLS = createDismissControls(
+  "marker",
+  RETURN_TO_SELECT_ACTION,
+  "Back to select",
+);
+const LINE_TOOL_CONTROLS = createDismissControls(
+  "linestring",
+  FINISH_DRAWING_ACTION,
+  "Finish drawing",
+);
 
 const SELECT_TOOL_CONTROLS: readonly ToolControlBinding[] = [
   {
@@ -88,6 +108,7 @@ const TOOL_CONTROLS: Partial<Record<ToolId, readonly ToolControlBinding[]>> = {
   select: SELECT_TOOL_CONTROLS,
   point: POINT_TOOL_CONTROLS,
   marker: MARKER_TOOL_CONTROLS,
+  linestring: LINE_TOOL_CONTROLS,
 };
 
 export function getToolControlBindings(

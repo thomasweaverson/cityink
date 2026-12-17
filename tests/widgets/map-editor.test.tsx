@@ -231,6 +231,78 @@ describe("MapEditor Terra Draw integration", () => {
     }
   });
 
+  it("edits the icon of a legacy marker and patches markerIcon", async () => {
+    const loadedMarker: GeoJsonFeature = {
+      type: "Feature",
+      id: "marker-1",
+      geometry: { type: "Point", coordinates: [2.3522, 48.8566] },
+      properties: { mode: "marker", marker: true },
+    };
+    const fetchMock = mockFetch(({ method, path, body }) => {
+      if (method === "PATCH" && path === "/api/maps/me/objects/marker-1") {
+        const input = body as MapObjectWriteInput;
+        return jsonResponse({
+          type: "Feature",
+          id: "marker-1",
+          geometry: input.geometry,
+          properties: input.properties,
+        });
+      }
+      return jsonResponse(null);
+    });
+
+    renderEditor([loadedMarker]);
+    const controller = mockState.instances[0];
+
+    act(() => {
+      controller?.options.onSelect?.("marker-1");
+    });
+
+    expect(screen.getByText("Marker", { selector: "h2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Map pin marker icon" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Star marker icon" }),
+    );
+
+    expect(controller?.features.get("marker-1")?.properties.markerIcon).toBe(
+      "star",
+    );
+    expect(
+      screen.getByRole("button", { name: "Star marker icon" }),
+    ).toHaveAttribute("aria-pressed", "true");
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    const patchCall = fetchMock.mock.calls.find(([input]) => {
+      const request = input instanceof Request ? input : new Request(input);
+      return (
+        request.method === "PATCH" &&
+        request.url.endsWith("/objects/marker-1")
+      );
+    });
+    expect(patchCall).toBeDefined();
+
+    if (patchCall) {
+      const request = patchCall[0];
+      if (request instanceof Request) {
+        const body = (await request.clone().json()) as MapObjectWriteInput;
+        expect(body.properties).toEqual({
+          mode: "marker",
+          marker: true,
+          markerIcon: "star",
+        });
+      }
+    }
+  });
+
   it("maps the local Terra Draw id to the server id after creation and uses it for PATCH", async () => {
     let createdId: string | null = null;
     const fetchMock = mockFetch(({ method, path, body }) => {

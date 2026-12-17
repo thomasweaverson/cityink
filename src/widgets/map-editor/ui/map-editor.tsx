@@ -6,6 +6,7 @@ import { MapToolbar } from "../../map-toolbar";
 import { ObjectPropertiesPanel } from "../../object-properties-panel";
 import { useMapEditor } from "../model/use-map-editor";
 import { MapControls } from "./map-controls";
+import { VertexMenu } from "./vertex-menu";
 import styles from "./map-editor.module.css";
 
 interface MapEditorProps {
@@ -31,9 +32,11 @@ export function MapEditor({
     isEditorReady,
     isPropertiesPanelOpen,
     selectedPresentation,
+    vertexMenu,
     handleRetry,
     handleStyleChange,
     handleDeleteSelected,
+    handleDeleteVertex,
   } = useMapEditor({ userId, initialObjects });
 
   return (
@@ -72,6 +75,14 @@ export function MapEditor({
           object={selectedPresentation}
           onStyleChange={handleStyleChange}
           onDelete={handleDeleteSelected}
+        />
+      ) : null}
+
+      {isEditorReady && map && vertexMenu ? (
+        <VertexMenu
+          map={map}
+          vertex={vertexMenu}
+          onDelete={handleDeleteVertex}
         />
       ) : null}
 

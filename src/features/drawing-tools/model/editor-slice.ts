@@ -1,4 +1,8 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import {
+  DEFAULT_MARKER_ICON_ID,
+  type MarkerIconId,
+} from "../../marker-icons";
 import { DEFAULT_TOOL_ID, type ToolId } from "./tools";
 
 export interface DrawingSettings {
@@ -7,6 +11,7 @@ export interface DrawingSettings {
   opacity: number;
   fillColor: string;
   fillOpacity: number;
+  markerIcon: MarkerIconId;
 }
 
 export interface EditorState {
@@ -22,6 +27,7 @@ const DEFAULT_DRAWING_SETTINGS: DrawingSettings = {
   opacity: 1,
   fillColor: "#6366f1",
   fillOpacity: 0.2,
+  markerIcon: DEFAULT_MARKER_ICON_ID,
 };
 
 const initialState: EditorState = {

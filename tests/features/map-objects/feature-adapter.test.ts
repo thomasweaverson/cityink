@@ -190,6 +190,43 @@ describe("terra draw feature adapter", () => {
     expect(toTerraDrawFeature(polygon)?.properties).toEqual({ mode: "polygon" });
   });
 
+  it("preserves valid marker icons and drops invalid ones", () => {
+    const validMarker = makeStoreFeature(
+      { type: "Point", coordinates: [1, 2] },
+      { mode: "marker", marker: true, markerIcon: "paw-print" },
+    );
+
+    expect(toWriteInput(validMarker)).toEqual({
+      geometry: { type: "Point", coordinates: [1, 2] },
+      properties: {
+        mode: "marker",
+        marker: true,
+        markerIcon: "paw-print",
+      },
+    });
+    const storedMarker: GeoJsonFeature = {
+      type: "Feature",
+      id: "marker-1",
+      geometry: { type: "Point", coordinates: [1, 2] },
+      properties: { mode: "marker", marker: true, markerIcon: "paw-print" },
+    };
+    expect(toTerraDrawFeature(storedMarker)?.properties).toEqual({
+      mode: "marker",
+      marker: true,
+      markerIcon: "paw-print",
+    });
+
+    const invalidMarker = makeStoreFeature(
+      { type: "Point", coordinates: [1, 2] },
+      { mode: "marker", marker: true, markerIcon: "not-an-icon" },
+    );
+
+    expect(toWriteInput(invalidMarker)?.properties).toEqual({
+      mode: "marker",
+      marker: true,
+    });
+  });
+
   it("returns null for multi geometries that Terra Draw cannot load", () => {
     const multi: GeoJsonFeature = {
       type: "Feature",

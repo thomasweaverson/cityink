@@ -13,14 +13,13 @@ import {
 
 const MODE_BY_GEOMETRY: Record<SimpleGeoJsonGeometry["type"], readonly ToolId[]> = {
   Point: ["point", "marker"],
-  LineString: ["linestring", "polyline"],
+  LineString: ["linestring"],
   Polygon: [
     "polygon",
     "rectangle",
     "angled-rectangle",
     "circle",
     "ellipse",
-    "polyline",
   ],
 };
 

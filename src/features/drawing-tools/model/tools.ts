@@ -3,7 +3,6 @@ export type ToolId =
   | "point"
   | "marker"
   | "linestring"
-  | "polyline"
   | "polygon"
   | "rectangle"
   | "angled-rectangle"
@@ -46,12 +45,6 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
     id: "linestring",
     label: "Line",
     description: "Draw a line",
-    kind: "line",
-  },
-  {
-    id: "polyline",
-    label: "Polyline",
-    description: "Draw a polyline",
     kind: "line",
   },
   {

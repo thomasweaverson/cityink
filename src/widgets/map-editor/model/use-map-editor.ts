@@ -36,6 +36,10 @@ import { TerraDrawController } from "../lib/terra-draw-controller";
 import { toInitialTerraDrawFeatures } from "../lib/initial-features";
 import { useMapInstance } from "./use-map-instance";
 import { useToolControls } from "./use-tool-controls";
+import {
+  useVertexMenu,
+  type VertexMenuState,
+} from "./use-vertex-menu";
 
 interface UseMapEditorOptions {
   userId: string;
@@ -50,9 +54,11 @@ interface UseMapEditorResult {
   isEditorReady: boolean;
   isPropertiesPanelOpen: boolean;
   selectedPresentation: SelectedObjectPresentation | null;
+  vertexMenu: VertexMenuState | null;
   handleRetry: () => void;
   handleStyleChange: (patch: Partial<VisualProperties>) => void;
   handleDeleteSelected: () => void;
+  handleDeleteVertex: () => void;
 }
 
 export function useMapEditor({
@@ -126,6 +132,16 @@ export function useMapEditor({
         return;
       }
 
+      if (action.type === "finish-drawing-or-return-to-select") {
+        if (controllerRef.current?.finishCurrentDrawing()) {
+          return;
+        }
+
+        controllerRef.current?.setMode("select");
+        dispatch(setActiveTool("select"));
+        return;
+      }
+
       if (action.type === "dismiss-selection") {
         const localId = selectedObjectIdRef.current;
 
@@ -145,14 +161,26 @@ export function useMapEditor({
     [dispatch, handleDeleteSelected],
   );
 
+  const mapContainer =
+    map && isEditorReady && typeof map.getContainer === "function"
+      ? map.getContainer()
+      : null;
+
   useToolControls({
-    container:
-      map && isEditorReady && typeof map.getContainer === "function"
-        ? map.getContainer()
-        : null,
+    container: mapContainer,
     activeTool,
     enabled: isEditorReady,
     onAction: handleToolControlAction,
+  });
+
+  const getController = useCallback(() => controllerRef.current, []);
+
+  const { vertexMenu, handleDeleteVertex } = useVertexMenu({
+    container: mapContainer,
+    activeTool,
+    selectedObjectId,
+    enabled: isEditorReady,
+    getController,
   });
 
   useEffect(() => {
@@ -162,7 +190,6 @@ export function useMapEditor({
 
     const controller = new TerraDrawController({
       map,
-      markerUrl: "/marker.svg",
       getDefaultProperties: (mode) =>
         getDefaultPropertiesForMode(mode, drawingSettingsRef.current),
       onSelect: (id) => {
@@ -309,8 +336,10 @@ export function useMapEditor({
     isEditorReady,
     isPropertiesPanelOpen,
     selectedPresentation,
+    vertexMenu,
     handleRetry,
     handleStyleChange,
     handleDeleteSelected,
+    handleDeleteVertex,
   };
 }

@@ -182,6 +182,7 @@ describe("ObjectPropertiesPanel", () => {
               opacity: 1,
               fillColor: "#6366f1",
               fillOpacity: 0.2,
+              markerIcon: "map-pin",
             },
           }}
           onStyleChange={onStyleChange}
@@ -226,6 +227,7 @@ describe("ObjectPropertiesPanel", () => {
               opacity: 1,
               fillColor: "#6366f1",
               fillOpacity: 0.4,
+              markerIcon: "map-pin",
             },
           }}
           onStyleChange={onStyleChange}
@@ -246,10 +248,11 @@ describe("ObjectPropertiesPanel", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("shows only a hint for markers without non-working style fields", async () => {
+  it("shows marker icon picker and only icon style field for markers", async () => {
     const { ObjectPropertiesPanel } = await import(
       "../../src/widgets/object-properties-panel"
     );
+    const onStyleChange = vi.fn();
 
     render(
       <Provider store={store}>
@@ -264,17 +267,23 @@ describe("ObjectPropertiesPanel", () => {
               opacity: 1,
               fillColor: "#6366f1",
               fillOpacity: 0.2,
+              markerIcon: "star",
             },
           }}
-          onStyleChange={vi.fn()}
+          onStyleChange={onStyleChange}
           onDelete={vi.fn()}
         />
       </Provider>,
     );
 
-    expect(screen.getByText(/default icon/i)).toBeInTheDocument();
+    const starButton = screen.getByRole("button", { name: "Star marker icon" });
+    expect(starButton).toHaveAttribute("aria-pressed", "true");
     expect(screen.queryByLabelText("Color")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Opacity")).not.toBeInTheDocument();
+    expect(screen.getByText(/drag the marker/i)).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Home marker icon" }));
+    expect(onStyleChange).toHaveBeenCalledWith({ markerIcon: "home" });
     expect(screen.getByRole("button", { name: "Delete object" })).toBeInTheDocument();
   });
 });

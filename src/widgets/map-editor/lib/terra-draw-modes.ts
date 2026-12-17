@@ -6,12 +6,15 @@ import {
   TerraDrawMarkerMode,
   TerraDrawPointMode,
   TerraDrawPolygonMode,
-  TerraDrawPolyLineMode,
   TerraDrawRectangleMode,
   TerraDrawSelectMode,
   type GeoJSONStoreFeatures,
   type HexColor,
 } from "terra-draw";
+import {
+  getMarkerIconUrl,
+  readMarkerIconId,
+} from "../../../features/marker-icons";
 import {
   DEFAULT_COLOR,
   DEFAULT_FILL_COLOR,
@@ -21,7 +24,11 @@ import {
   SELECTED_MARKER_WIDTH,
 } from "./terra-draw-style";
 
-export function createTerraDrawModes(markerUrl: string) {
+export const LINE_STRING_FINISH_KEY = "Enter";
+
+export function createTerraDrawModes() {
+  const readMarkerUrl = (feature: GeoJSONStoreFeatures): string =>
+    getMarkerIconUrl(readMarkerIconId(feature.properties?.markerIcon));
   const readColor = (feature: GeoJSONStoreFeatures): HexColor =>
     readHexColor(feature, "color", DEFAULT_COLOR);
   const readFillColor = (feature: GeoJSONStoreFeatures): HexColor =>
@@ -48,7 +55,7 @@ export function createTerraDrawModes(markerUrl: string) {
 
   const markerMode = new TerraDrawMarkerMode({
     styles: {
-      markerUrl,
+      markerUrl: readMarkerUrl,
       markerWidth: 30,
       markerHeight: 38,
       markerAnchor: "bottom",
@@ -69,19 +76,9 @@ export function createTerraDrawModes(markerUrl: string) {
     outlineWidth: readWidth,
   };
 
-  const lineStringMode = new TerraDrawLineStringMode({ styles: lineStyles });
-
-  const polylineMode = new TerraDrawPolyLineMode({
-    styles: {
-      lineStringColor: readColor,
-      lineStringOpacity: readOpacity,
-      lineStringWidth: readWidth,
-      polygonFillColor: readFillColor,
-      polygonFillOpacity: readFillOpacity,
-      polygonOutlineColor: readColor,
-      polygonOutlineOpacity: readOpacity,
-      polygonOutlineWidth: readWidth,
-    },
+  const lineStringMode = new TerraDrawLineStringMode({
+    styles: lineStyles,
+    keyEvents: { cancel: null, finish: LINE_STRING_FINISH_KEY },
   });
 
   const polygonMode = new TerraDrawPolygonMode({ styles: polygonStyles });
@@ -100,13 +97,10 @@ export function createTerraDrawModes(markerUrl: string) {
       linestring: {
         feature: {
           draggable: true,
-          coordinates: { draggable: true, midpoints: true },
-        },
-      },
-      polyline: {
-        feature: {
-          draggable: true,
-          coordinates: { draggable: true, midpoints: true },
+          coordinates: {
+            draggable: true,
+            midpoints: { draggable: true },
+          },
         },
       },
       polygon: {
@@ -147,13 +141,13 @@ export function createTerraDrawModes(markerUrl: string) {
       selectedPointOutlineColor: "#ffffff",
       selectedPointOutlineWidth: 2,
       selectedPointOutlineOpacity: 1,
-      selectedMarkerUrl: markerUrl,
+      selectedMarkerUrl: readMarkerUrl,
       selectedMarkerWidth: SELECTED_MARKER_WIDTH,
       selectedMarkerHeight: SELECTED_MARKER_HEIGHT,
       selectedMarkerAnchor: "bottom",
-      selectedLineStringColor: "#4f46e5",
-      selectedLineStringWidth: 4,
-      selectedLineStringOpacity: 1,
+      selectedLineStringColor: readColor,
+      selectedLineStringWidth: readWidth,
+      selectedLineStringOpacity: readOpacity,
       selectedPolygonColor: "#6366f1",
       selectedPolygonFillOpacity: 0.25,
       selectedPolygonOutlineColor: "#4f46e5",
@@ -174,16 +168,18 @@ export function createTerraDrawModes(markerUrl: string) {
     },
   });
 
-  return [
-    selectMode,
-    pointMode,
-    markerMode,
+  return {
+    modes: [
+      selectMode,
+      pointMode,
+      markerMode,
+      lineStringMode,
+      polygonMode,
+      rectangleMode,
+      angledRectangleMode,
+      circleMode,
+      ellipseMode,
+    ],
     lineStringMode,
-    polylineMode,
-    polygonMode,
-    rectangleMode,
-    angledRectangleMode,
-    circleMode,
-    ellipseMode,
-  ];
+  };
 }

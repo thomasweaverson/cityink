@@ -4,6 +4,12 @@ export function getDefaultPropertiesForMode(
   mode: string,
   settings: DrawingSettings,
 ): Record<string, string | number | boolean | null> {
+  if (mode === "marker") {
+    return {
+      markerIcon: settings.markerIcon,
+    };
+  }
+
   if (mode === "point") {
     return {
       color: settings.color,
@@ -12,7 +18,7 @@ export function getDefaultPropertiesForMode(
     };
   }
 
-  if (mode === "linestring" || mode === "polyline") {
+  if (mode === "linestring") {
     return {
       color: settings.color,
       width: settings.width,

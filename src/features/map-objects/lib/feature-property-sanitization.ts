@@ -1,5 +1,6 @@
 import type { JsonObject, JsonValue } from "../../../entities/map-object";
 import { isToolId } from "../../drawing-tools";
+import { isMarkerIconId } from "../../marker-icons";
 import {
   FORBIDDEN_KEYS,
   INTERNAL_PROPERTY_KEYS,
@@ -81,6 +82,13 @@ export function sanitizeFeatureProperties(
     if (key === "mode") {
       if (typeof value === "string" && isToolId(value)) {
         result.mode = value;
+      }
+      continue;
+    }
+
+    if (key === "markerIcon") {
+      if (isMarkerIconId(value)) {
+        result.markerIcon = value;
       }
       continue;
     }

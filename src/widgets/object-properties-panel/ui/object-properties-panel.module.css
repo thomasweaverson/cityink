@@ -65,6 +65,12 @@
   gap: 12px;
 }
 
+.fieldHint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+
 .field {
   display: flex;
   flex-direction: column;

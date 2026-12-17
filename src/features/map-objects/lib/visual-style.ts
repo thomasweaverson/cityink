@@ -1,9 +1,16 @@
+import {
+  DEFAULT_MARKER_ICON_ID,
+  readMarkerIconId,
+  type MarkerIconId,
+} from "../../marker-icons";
+
 export type VisualPropertyKey =
   | "color"
   | "width"
   | "opacity"
   | "fillColor"
-  | "fillOpacity";
+  | "fillOpacity"
+  | "markerIcon";
 
 export interface VisualProperties {
   color: string;
@@ -11,6 +18,7 @@ export interface VisualProperties {
   opacity: number;
   fillColor: string;
   fillOpacity: number;
+  markerIcon: MarkerIconId;
 }
 
 type SimpleGeometryType = "Point" | "LineString" | "Polygon";
@@ -51,6 +59,7 @@ export function getDefaultVisualStyle(
     opacity: DEFAULT_STYLE_OPACITY,
     fillColor: DEFAULT_STYLE_FILL_COLOR,
     fillOpacity: DEFAULT_STYLE_FILL_OPACITY,
+    markerIcon: DEFAULT_MARKER_ICON_ID,
   };
 }
 
@@ -80,6 +89,7 @@ export function readVisualStyle(
       0,
       1,
     ),
+    markerIcon: readMarkerIconId(properties?.markerIcon),
   };
 }
 
@@ -88,7 +98,7 @@ export function getVisualFields(
   mode: string,
 ): VisualPropertyKey[] {
   if (mode === "marker") {
-    return [];
+    return ["markerIcon"];
   }
 
   if (geometryType === "Point") {

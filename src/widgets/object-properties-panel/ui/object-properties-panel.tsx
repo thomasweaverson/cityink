@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
 import { getToolDefinition } from "../../../features/drawing-tools";
+import { MarkerIconPicker } from "../../../features/marker-icons";
 import {
   getVisualFields,
   type SelectedObjectPresentation,
@@ -50,10 +51,23 @@ export function ObjectPropertiesPanel({
 
       {fields.length === 0 ? (
         <p className={styles.hint}>
-          This marker uses the default icon. Drag it to change its position.
+          This object has no editable style properties.
         </p>
       ) : (
         <div className={styles.fields}>
+          {fields.includes("markerIcon") ? (
+            <div className={styles.field}>
+              <span className={styles.label}>Icon</span>
+              <MarkerIconPicker
+                value={object.style.markerIcon}
+                onChange={(markerIcon) => onStyleChange({ markerIcon })}
+              />
+              <p className={styles.fieldHint}>
+                Drag the marker to change its position.
+              </p>
+            </div>
+          ) : null}
+
           {fields.includes("color") ? (
             <ColorField
               label={object.geometryType === "Polygon" ? "Outline color" : "Color"}

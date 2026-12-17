@@ -60,3 +60,26 @@
   margin: 3px 0;
   background: var(--color-border);
 }
+
+.markerIconPalette {
+  position: absolute;
+  top: 76px;
+  left: calc(var(--panel-offset) + 56px);
+  z-index: var(--z-panels);
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+}
+
+.paletteTitle {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

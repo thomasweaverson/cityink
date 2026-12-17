@@ -5,9 +5,10 @@ import {
   type ToolControlBinding,
   type ToolId,
 } from "../../../features/drawing-tools";
-
-const SHORT_CLICK_MAX_DURATION_MS = 400;
-const SHORT_CLICK_MAX_MOVE_PX = 6;
+import {
+  SHORT_CLICK_MAX_DURATION_MS,
+  SHORT_CLICK_MAX_MOVE_PX,
+} from "../lib/pointer-gesture";
 
 interface UseToolControlsOptions {
   container: HTMLElement | null;
