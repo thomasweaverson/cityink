@@ -24,7 +24,7 @@ import {
   SELECTED_MARKER_WIDTH,
 } from "./terra-draw-style";
 
-export const LINE_STRING_FINISH_KEY = "Enter";
+export const DRAWING_FINISH_KEY = "Enter";
 
 export function createTerraDrawModes() {
   const readMarkerUrl = (feature: GeoJSONStoreFeatures): string =>
@@ -78,10 +78,13 @@ export function createTerraDrawModes() {
 
   const lineStringMode = new TerraDrawLineStringMode({
     styles: lineStyles,
-    keyEvents: { cancel: null, finish: LINE_STRING_FINISH_KEY },
+    keyEvents: { cancel: null, finish: DRAWING_FINISH_KEY },
   });
 
-  const polygonMode = new TerraDrawPolygonMode({ styles: polygonStyles });
+  const polygonMode = new TerraDrawPolygonMode({
+    styles: polygonStyles,
+    keyEvents: { cancel: null, finish: DRAWING_FINISH_KEY },
+  });
   const rectangleMode = new TerraDrawRectangleMode({ styles: polygonStyles });
   const angledRectangleMode = new TerraDrawAngledRectangleMode({
     styles: polygonStyles,
@@ -106,7 +109,10 @@ export function createTerraDrawModes() {
       polygon: {
         feature: {
           draggable: true,
-          coordinates: { draggable: true, midpoints: true },
+          coordinates: {
+            draggable: true,
+            midpoints: { draggable: true },
+          },
         },
       },
       rectangle: {
@@ -148,11 +154,11 @@ export function createTerraDrawModes() {
       selectedLineStringColor: readColor,
       selectedLineStringWidth: readWidth,
       selectedLineStringOpacity: readOpacity,
-      selectedPolygonColor: "#6366f1",
-      selectedPolygonFillOpacity: 0.25,
-      selectedPolygonOutlineColor: "#4f46e5",
-      selectedPolygonOutlineWidth: 3,
-      selectedPolygonOutlineOpacity: 1,
+      selectedPolygonColor: readFillColor,
+      selectedPolygonFillOpacity: readFillOpacity,
+      selectedPolygonOutlineColor: readColor,
+      selectedPolygonOutlineWidth: readWidth,
+      selectedPolygonOutlineOpacity: readOpacity,
       selectionPointColor: "#ffffff",
       selectionPointWidth: 7,
       selectionPointOpacity: 1,
@@ -181,5 +187,6 @@ export function createTerraDrawModes() {
       ellipseMode,
     ],
     lineStringMode,
+    polygonMode,
   };
 }

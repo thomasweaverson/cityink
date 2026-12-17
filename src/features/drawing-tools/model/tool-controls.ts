@@ -65,21 +65,30 @@ function createDismissControls(
   ];
 }
 
-const POINT_TOOL_CONTROLS = createDismissControls(
-  "point",
-  RETURN_TO_SELECT_ACTION,
-  "Back to select",
-);
-const MARKER_TOOL_CONTROLS = createDismissControls(
-  "marker",
-  RETURN_TO_SELECT_ACTION,
-  "Back to select",
-);
+function createReturnToSelectControls(
+  tool: ToolId,
+): readonly ToolControlBinding[] {
+  return createDismissControls(tool, RETURN_TO_SELECT_ACTION, "Back to select");
+}
+
+const POINT_TOOL_CONTROLS = createReturnToSelectControls("point");
+const MARKER_TOOL_CONTROLS = createReturnToSelectControls("marker");
 const LINE_TOOL_CONTROLS = createDismissControls(
   "linestring",
   FINISH_DRAWING_ACTION,
   "Finish drawing",
 );
+const POLYGON_TOOL_CONTROLS = createDismissControls(
+  "polygon",
+  FINISH_DRAWING_ACTION,
+  "Finish drawing",
+);
+const RECTANGLE_TOOL_CONTROLS = createReturnToSelectControls("rectangle");
+const ANGLED_RECTANGLE_TOOL_CONTROLS = createReturnToSelectControls(
+  "angled-rectangle",
+);
+const CIRCLE_TOOL_CONTROLS = createReturnToSelectControls("circle");
+const ELLIPSE_TOOL_CONTROLS = createReturnToSelectControls("ellipse");
 
 const SELECT_TOOL_CONTROLS: readonly ToolControlBinding[] = [
   {
@@ -109,6 +118,11 @@ const TOOL_CONTROLS: Partial<Record<ToolId, readonly ToolControlBinding[]>> = {
   point: POINT_TOOL_CONTROLS,
   marker: MARKER_TOOL_CONTROLS,
   linestring: LINE_TOOL_CONTROLS,
+  polygon: POLYGON_TOOL_CONTROLS,
+  rectangle: RECTANGLE_TOOL_CONTROLS,
+  "angled-rectangle": ANGLED_RECTANGLE_TOOL_CONTROLS,
+  circle: CIRCLE_TOOL_CONTROLS,
+  ellipse: ELLIPSE_TOOL_CONTROLS,
 };
 
 export function getToolControlBindings(

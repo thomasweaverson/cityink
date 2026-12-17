@@ -10,7 +10,7 @@ import { SelectionOutline } from "./selection-outline";
 import { isGuidanceFeature } from "./terra-draw-feature-utils";
 import {
   createTerraDrawModes,
-  LINE_STRING_FINISH_KEY,
+  DRAWING_FINISH_KEY,
 } from "./terra-draw-modes";
 
 export type DefaultFeatureProperties = Record<string, string | number | boolean | null>;
@@ -51,6 +51,9 @@ export class TerraDrawController {
   private draw: TerraDraw | null = null;
   private lineStringMode:
     | ReturnType<typeof createTerraDrawModes>["lineStringMode"]
+    | null = null;
+  private polygonMode:
+    | ReturnType<typeof createTerraDrawModes>["polygonMode"]
     | null = null;
   private selectedFeatureId: string | null = null;
 
@@ -145,7 +148,7 @@ export class TerraDrawController {
       getId: () => crypto.randomUUID(),
     };
 
-    const { modes, lineStringMode } = createTerraDrawModes();
+    const { modes, lineStringMode, polygonMode } = createTerraDrawModes();
     const draw = new TerraDraw({
       adapter,
       modes,
@@ -154,6 +157,7 @@ export class TerraDrawController {
 
     this.draw = draw;
     this.lineStringMode = lineStringMode;
+    this.polygonMode = polygonMode;
     draw.on("finish", this.handleFinish);
     draw.on("select", this.handleSelect);
     draw.on("deselect", this.handleDeselect);
@@ -167,6 +171,7 @@ export class TerraDrawController {
     this.selectionOutline.detach();
     this.selectedFeatureId = null;
     this.lineStringMode = null;
+    this.polygonMode = null;
 
     if (!this.draw) {
       return;
@@ -197,19 +202,25 @@ export class TerraDrawController {
 
   finishCurrentDrawing(): boolean {
     const draw = this.draw;
-    const lineStringMode = this.lineStringMode;
 
-    if (
-      !draw ||
-      !lineStringMode ||
-      draw.getMode() !== "linestring" ||
-      draw.getModeState() !== "drawing"
-    ) {
+    if (!draw || draw.getModeState() !== "drawing") {
       return false;
     }
 
-    lineStringMode.onKeyUp({
-      key: LINE_STRING_FINISH_KEY,
+    const mode = draw.getMode();
+    const activeDrawingMode =
+      mode === "linestring"
+        ? this.lineStringMode
+        : mode === "polygon"
+          ? this.polygonMode
+          : null;
+
+    if (!activeDrawingMode) {
+      return false;
+    }
+
+    activeDrawingMode.onKeyUp({
+      key: DRAWING_FINISH_KEY,
       heldKeys: [],
       preventDefault: () => {},
     });

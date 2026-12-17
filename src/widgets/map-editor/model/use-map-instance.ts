@@ -12,6 +12,7 @@ import {
   MAP_MIN_ZOOM,
 } from "../../../shared/config/map";
 import { OSM_STYLE } from "../../../shared/config/map-style";
+import { enableRightButtonPan } from "../lib/right-button-pan";
 
 interface UseMapInstanceOptions {
   userId: string;
@@ -73,6 +74,7 @@ export function useMapInstance({
         minZoom: MAP_MIN_ZOOM,
         maxZoom: MAP_MAX_ZOOM,
         maxPitch: MAP_MAX_PITCH,
+        dragRotate: false,
       });
     } catch {
       queueMicrotask(() => {
@@ -84,6 +86,8 @@ export function useMapInstance({
         cancelled = true;
       };
     }
+
+    const disableRightButtonPan = enableRightButtonPan(mapInstance);
 
     let latestCamera: MapCameraState | null = null;
     let saveTimer: number | undefined;
@@ -129,6 +133,7 @@ export function useMapInstance({
       beforeDestroyRef.current?.();
 
       resizeObserver.disconnect();
+      disableRightButtonPan();
       mapInstance.off("load", handleLoad);
       mapInstance.off("moveend", handleMoveEnd);
       mapInstance.remove();
