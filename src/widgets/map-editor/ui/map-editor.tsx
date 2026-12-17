@@ -4,6 +4,7 @@ import { Spinner } from "../../../shared/ui/spinner";
 import { MapHeader } from "../../map-header";
 import { MapToolbar } from "../../map-toolbar";
 import { ObjectPropertiesPanel } from "../../object-properties-panel";
+import { SocialLinks } from "../../social-links";
 import { ToolSettingsPanel } from "../../tool-settings-panel";
 import { useMapEditor } from "../model/use-map-editor";
 import { MapControls } from "./map-controls";
@@ -96,6 +97,8 @@ export function MapEditor({
       ) : null}
 
       {isLoaded && map ? <MapControls map={map} /> : null}
+
+      <SocialLinks />
     </div>
   );
 }
