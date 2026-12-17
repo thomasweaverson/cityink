@@ -6,21 +6,21 @@ The Backend is located separately: `C:\IT\VIBE\cityink-backend` (in WSL2: `/mnt/
 
 ## Technologies
 
-| Technology | Version | Purpose |
-|---|---|---|
-| React / React DOM | 19.3.1 | UI |
-| TypeScript | 7.0.2 | Strict typing |
-| Vite | 8.4.3 | Build and dev server |
-| React Router | 8.5.4 | Data Router, protected routes |
-| Redux Toolkit / React Redux | 2.16.0 / 9.3.1 | Application state and RTK Query |
-| MapLibre GL JS | 5.24.2 | Interactive map |
-| Terra Draw / MapLibre adapter | 1.40.0 / 1.5.0 | Geometry drawing and editing |
-| React Hook Form / `@hookform/resolvers` | 7.93.0 / 7.0.20 | Forms and Zod integration |
-| Zod | 4.6.7 | Form, env, and camera validation |
-| Lucide React | 1.92.0 | Icons |
-| `@fontsource-variable/manrope` | 5.3.2 | Local Manrope font |
-| Vitest / React Testing Library | 5.1.2 / 16.3.3 | Automated tests |
-| ESLint | 10.17.0 | Static code analysis |
+| Technology                              | Version         | Purpose                          |
+| --------------------------------------- | --------------- | -------------------------------- |
+| React / React DOM                       | 19.3.1          | UI                               |
+| TypeScript                              | 7.0.2           | Strict typing                    |
+| Vite                                    | 8.4.3           | Build and dev server             |
+| React Router                            | 8.5.4           | Data Router, protected routes    |
+| Redux Toolkit / React Redux             | 2.16.0 / 9.3.1  | Application state and RTK Query  |
+| MapLibre GL JS                          | 5.24.2          | Interactive map                  |
+| Terra Draw / MapLibre adapter           | 1.40.0 / 1.5.0  | Geometry drawing and editing     |
+| React Hook Form / `@hookform/resolvers` | 7.93.0 / 7.0.20 | Forms and Zod integration        |
+| Zod                                     | 4.6.7           | Form, env, and camera validation |
+| Lucide React                            | 1.92.0          | Icons                            |
+| `@fontsource-variable/manrope`          | 5.3.2           | Local Manrope font               |
+| Vitest / React Testing Library          | 5.1.2 / 16.3.3  | Automated tests                  |
+| ESLint                                  | 10.17.0         | Static code analysis             |
 
 All versions in `package.json` are pinned exactly (no `^` or `~`); `package-lock.json` is used.
 
@@ -128,7 +128,7 @@ Open `http://localhost:5173` in a browser:
 6. Drag an object or its vertices in Select mode — similarly, a single PATCH is sent after a 1000 ms pause.
 7. Click **Delete object** → confirm in the dialog → after `204`, the object disappears from the map and the Backend.
 8. Reload the page — objects are loaded from the Backend and displayed on the map.
-9. Stop the Backend and modify an object — the status becomes `Changes not saved` and a **Retry** button appears; start the Backend and click Retry.
+9. Stop the Backend and modify an object — the status becomes `Processing` and a **Retry** button appears; start the Backend and click Retry.
 10. Click **Sign out** (in the user menu or via a separate button) — local state and cache are cleared, and the app navigates to `/login`.
 
 ## 9. Verifying Map Position Restore
@@ -210,7 +210,7 @@ npm test
 - **MapPage:** loading an existing map with objects, creating a missing map, Retry state on error;
 - **objects/synchronization:** GeoJSON/properties normalization, stripping service fields, ID mapping, single POST, 1000 ms debounce, sequential PATCH requests, changes during a request, create/update/delete errors, Retry, 401/404, deletion during creation;
 - **camera:** saving/restoring per user, corrupted data, invalid zoom;
-- **MapEditor integration (with Terra Draw mocks):** restoring objects with server IDs and modes, skipping Multi*, changing properties of a loaded object with PATCH by server ID, creating an object and subsequent PATCH by the ID received from the Backend;
+- **MapEditor integration (with Terra Draw mocks):** restoring objects with server IDs and modes, skipping Multi\*, changing properties of a loaded object with PATCH by server ID, creating an object and subsequent PATCH by the ID received from the Backend;
 - **properties panel:** field sets for Point/Polygon/Marker, style changes, delete confirmation/cancellation.
 
 Limitation: real MapLibre WebGL rendering and Terra Draw interaction are not emulated in a browser in jsdom; they are verified manually using the scenarios above.

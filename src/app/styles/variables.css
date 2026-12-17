@@ -45,6 +45,7 @@
   --control-height-md: 40px;
   --control-height-lg: 44px;
   --header-height: 48px;
+  --panel-width: 220px;
   --panel-offset: 12px;
 
   --transition-fast: 140ms ease;
@@ -63,6 +64,7 @@
   --text-xl: 20px;
   --text-2xl: 28px;
   --text-3xl: 40px;
+
 }
 
 @media (prefers-reduced-motion: reduce) {

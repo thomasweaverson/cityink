@@ -1,4 +1,10 @@
-import { AlertCircle, Check, CloudOff, LoaderCircle, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  CloudOff,
+  LoaderCircle,
+  RefreshCw,
+} from "lucide-react";
 import { useAppSelector } from "../../../app/store/hooks";
 import { cx } from "../../../shared/lib/cx";
 import {
@@ -22,7 +28,7 @@ function getSyncLabel(status: AggregateSyncStatus): string {
     return "Saving…";
   }
 
-  return "Changes not saved";
+  return "Processing";
 }
 
 export function SyncStatus({ onRetry, className }: SyncStatusProps) {

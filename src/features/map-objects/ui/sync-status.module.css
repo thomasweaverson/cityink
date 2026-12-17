@@ -12,6 +12,7 @@
   font-size: var(--text-xs);
   font-weight: 600;
   backdrop-filter: blur(8px);
+  min-width: 100px;
 }
 
 .status[data-status="saving"] {

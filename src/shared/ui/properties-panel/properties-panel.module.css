@@ -3,7 +3,7 @@
   top: 76px;
   right: var(--panel-offset);
   z-index: var(--z-panels);
-  width: 280px;
+  width: var(--panel-width);
   max-height: calc(100% - 76px - 74px);
   overflow-y: auto;
   padding: 14px;
