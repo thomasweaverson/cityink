@@ -1,5 +1,6 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJsonFeature } from "../../../entities/map-object";
+import { SyncErrorBanner } from "../../../features/map-objects";
 import { Spinner } from "../../../shared/ui/spinner";
 import { MapHeader } from "../../map-header";
 import { MapToolbar } from "../../map-toolbar";
@@ -64,6 +65,8 @@ export function MapEditor({
           {error}
         </div>
       ) : null}
+
+      {isEditorReady ? <SyncErrorBanner onRetry={handleRetry} /> : null}
 
       <MapHeader
         userEmail={userEmail}

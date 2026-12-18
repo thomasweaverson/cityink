@@ -18,7 +18,10 @@ function fallbackCode(status: number): string {
   if (status === 404) return "NOT_FOUND";
   if (status === 409) return "CONFLICT";
   if (status === 413) return "PAYLOAD_TOO_LARGE";
+  if (status === 415) return "UNSUPPORTED_MEDIA_TYPE";
+  if (status === 422) return "UNPROCESSABLE_ENTITY";
   if (status === 429) return "TOO_MANY_REQUESTS";
+  if (status === 503) return "SERVICE_UNAVAILABLE";
   if (status >= 500) return "INTERNAL_ERROR";
   return "REQUEST_ERROR";
 }
@@ -30,9 +33,21 @@ function fallbackMessage(status: number): string {
   if (status === 404) return "Resource not found";
   if (status === 409) return "Conflict";
   if (status === 413) return "Request data is too large";
+  if (status === 415) return "Unsupported content type";
+  if (status === 422) return "The submitted data could not be processed";
   if (status === 429) return "Too many requests. Please try again later.";
+  if (status === 503) return "Server or database is unavailable";
   if (status >= 500) return "Server error. Please try again later.";
   return "Request could not be completed";
+}
+
+function readNonEmptyString(value: unknown): string | undefined {
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : undefined;
 }
 
 function extractErrorData(status: number, data: unknown): ApiError {
@@ -44,12 +59,18 @@ function extractErrorData(status: number, data: unknown): ApiError {
     const nestedError = data.error;
 
     if (isRecord(nestedError)) {
-      if (typeof nestedError.code === "string") code = nestedError.code;
-      if (typeof nestedError.message === "string") message = nestedError.message;
+      const nestedCode = readNonEmptyString(nestedError.code);
+      const nestedMessage = readNonEmptyString(nestedError.message);
+
+      if (nestedCode) code = nestedCode;
+      if (nestedMessage) message = nestedMessage;
       if (nestedError.details !== undefined) details = nestedError.details;
     } else {
-      if (typeof data.code === "string") code = data.code;
-      if (typeof data.message === "string") message = data.message;
+      const directCode = readNonEmptyString(data.code);
+      const directMessage = readNonEmptyString(data.message);
+
+      if (directCode) code = directCode;
+      if (directMessage) message = directMessage;
     }
   }
 

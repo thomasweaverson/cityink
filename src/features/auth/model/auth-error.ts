@@ -1,4 +1,5 @@
 import type { ApiError } from "../../../shared/api/api-error";
+import { getApiErrorUserMessage } from "../../../shared/api/api-error-user-message";
 
 export interface AuthErrorPresentation {
   field?: "email" | "password";
@@ -16,8 +17,19 @@ export function presentAuthError(
     };
   }
 
-  if (error.code === "PASSWORD_TOO_SHORT" || error.code === "PASSWORD_TOO_LONG") {
-    return { field: "password", message: error.message };
+  if (error.code === "PASSWORD_TOO_SHORT") {
+    return { field: "password", message: "Password must be at least 8 characters." };
+  }
+
+  if (error.code === "PASSWORD_TOO_LONG") {
+    return { field: "password", message: "Password must not exceed 128 characters." };
+  }
+
+  if (
+    error.code === "INVALID_EMAIL" ||
+    (error.code === "VALIDATION_ERROR" && error.message.toLowerCase().includes("email"))
+  ) {
+    return { field: "email", message: "Enter a valid email address." };
   }
 
   if (
@@ -27,9 +39,9 @@ export function presentAuthError(
     return { message: "Invalid email or password." };
   }
 
-  if (error.status === 429) {
+  if (error.status === 429 || error.code === "TOO_MANY_REQUESTS") {
     return { message: "Too many attempts. Please wait a minute and try again." };
   }
 
-  return { message: error.message };
+  return { message: getApiErrorUserMessage(error) };
 }

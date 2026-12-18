@@ -20,6 +20,10 @@ import {
   type ToolId,
 } from "../../../features/drawing-tools";
 import {
+  createAuthNoticeState,
+  SESSION_EXPIRED_NOTICE,
+} from "../../../features/auth";
+import {
   MapObjectsSynchronizer,
   createMapObjectsApi,
   getDefaultVisualStyle,
@@ -34,6 +38,7 @@ import {
   type VisualProperties,
 } from "../../../features/map-objects";
 import { baseApi } from "../../../shared/api/base-api";
+import { getApiErrorUserMessage } from "../../../shared/api/api-error-user-message";
 import { TerraDrawController } from "../lib/terra-draw-controller";
 import { toInitialTerraDrawFeatures } from "../lib/initial-features";
 import { useMapInstance } from "./use-map-instance";
@@ -259,7 +264,7 @@ export function useMapEditor({
           setObjectSyncState({
             localId,
             status,
-            errorMessage: apiError?.message ?? null,
+            errorMessage: apiError ? getApiErrorUserMessage(apiError) : null,
           }),
         );
       },
@@ -282,7 +287,10 @@ export function useMapEditor({
         dispatch(resetSyncState());
         dispatch(resetUi());
         dispatch(baseApi.util.resetApiState());
-        navigate("/login", { replace: true });
+        navigate("/login", {
+          replace: true,
+          state: createAuthNoticeState(SESSION_EXPIRED_NOTICE),
+        });
       },
     });
 

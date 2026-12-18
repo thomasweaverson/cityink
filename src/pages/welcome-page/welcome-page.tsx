@@ -1,6 +1,7 @@
 import { ArrowRight, Footprints, LineSquiggle, MapPin } from "lucide-react";
 import { Link, Navigate } from "react-router";
 import { useGetSessionQuery } from "../../features/auth";
+import { ThemeToggle } from "../../features/theme";
 import { PageStatus } from "../../shared/ui/page-status";
 import { SiteHeader } from "../../shared/ui/site-header";
 import { MapPreview } from "../../widgets/map-preview";
@@ -23,6 +24,7 @@ export function WelcomePage() {
         <Link to="/login" className={styles.signIn}>
           Sign in
         </Link>
+        <ThemeToggle />
       </SiteHeader>
 
       <section className={styles.hero}>

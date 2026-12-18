@@ -1,10 +1,11 @@
 import { Navigate, Outlet } from "react-router";
 import { useGetSessionQuery } from "../../features/auth";
-import { Button } from "../../shared/ui/button";
 import { PageStatus } from "../../shared/ui/page-status";
+import { SessionErrorState } from "./session-error-state";
 
 export function ProtectedRoute() {
-  const { data: session, isLoading, isError, isFetching, refetch } = useGetSessionQuery();
+  const { data: session, isLoading, isError, error, isFetching, refetch } =
+    useGetSessionQuery();
 
   if (isLoading) {
     return <PageStatus isLoading title="Checking your session…" />;
@@ -12,19 +13,12 @@ export function ProtectedRoute() {
 
   if (isError) {
     return (
-      <PageStatus
-        title="Unable to verify your session"
-        description="Make sure the backend is running and try again."
-        action={
-          <Button
-            onClick={() => {
-              void refetch();
-            }}
-            isLoading={isFetching}
-          >
-            Try again
-          </Button>
-        }
+      <SessionErrorState
+        error={error}
+        isRetrying={isFetching}
+        onRetry={() => {
+          void refetch();
+        }}
       />
     );
   }

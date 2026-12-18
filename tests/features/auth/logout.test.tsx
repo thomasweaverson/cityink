@@ -98,7 +98,9 @@ describe("logout", () => {
     renderHarness();
     await userEvent.click(screen.getByRole("button", { name: "Logout" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Server error");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The server encountered an error. The backend or database may be unavailable. Please try again later.",
+    );
     expect(store.getState().editor.activeTool).toBe("point");
     expect(screen.queryByText("Login after logout")).not.toBeInTheDocument();
   });

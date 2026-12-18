@@ -9,6 +9,7 @@ export {
   removeMapObjectFromCache,
 } from "./lib/map-objects-api";
 export { SyncStatus } from "./ui/sync-status";
+export { SyncErrorBanner } from "./ui/sync-error-banner";
 export {
   getDefaultVisualStyle,
   getVisualFields,
@@ -37,6 +38,8 @@ export {
   resetSyncState,
   selectSyncState,
   selectAggregateSyncStatus,
+  selectSyncErrorCount,
+  selectSyncErrorMessage,
   selectSkippedUnsupported,
   type ObjectSyncStatus,
   type AggregateSyncStatus,

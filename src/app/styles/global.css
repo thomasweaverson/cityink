@@ -11,6 +11,12 @@ body {
   outline-offset: 2px;
 }
 
+:root.theme-switching *,
+:root.theme-switching *::before,
+:root.theme-switching *::after {
+  transition: none !important;
+}
+
 ::selection {
   background: var(--color-accent-border);
   color: var(--color-text);

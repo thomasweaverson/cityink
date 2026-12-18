@@ -7,6 +7,7 @@ import {
   bootstrapWorkspace,
   type WorkspaceBootstrapStage,
 } from "./bootstrap-workspace";
+import { createAuthNoticeState, SESSION_EXPIRED_NOTICE } from "./auth-notice";
 
 type WorkspaceBootstrapStatus = "loading" | "ready" | "error";
 
@@ -43,7 +44,10 @@ export function useWorkspaceBootstrap() {
 
     if (payload.stage === "session" && payload.error.status === 401) {
       dispatch(baseApi.util.resetApiState());
-      navigate("/login", { replace: true });
+      navigate("/login", {
+        replace: true,
+        state: createAuthNoticeState(SESSION_EXPIRED_NOTICE),
+      });
       return;
     }
 

@@ -5,8 +5,16 @@
   align-items: center;
   padding: 0 var(--space-6) var(--space-10);
   background:
-    radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.08), transparent 32%),
-    radial-gradient(circle at 85% 10%, rgba(99, 102, 241, 0.06), transparent 28%),
+    radial-gradient(
+      circle at 15% 15%,
+      var(--color-ambient-glow-primary),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 10%,
+      var(--color-ambient-glow-secondary),
+      transparent 28%
+    ),
     var(--color-bg-page);
 }
 
@@ -45,6 +53,17 @@
   margin-top: var(--space-2);
   margin-bottom: var(--space-6);
   color: var(--color-text-secondary);
+}
+
+.notice {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-text);
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 .footer {

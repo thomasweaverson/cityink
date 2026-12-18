@@ -1,7 +1,9 @@
 import { useCallback, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch } from "../../../app/store/hooks";
+import type { AuthSession } from "../../../entities/user";
 import { getApiErrorMessage, toApiError } from "../../../shared/api/api-error";
+import { getApiErrorUserMessage } from "../../../shared/api/api-error-user-message";
 import { authApi } from "../api/auth-api";
 import { presentAuthError } from "./auth-error";
 
@@ -49,17 +51,6 @@ export function useAuthSubmission({
           email: values.email.trim(),
           password: values.password,
         }).unwrap();
-
-        const session = await dispatch(
-          authApi.endpoints.getSession.initiate(undefined, { forceRefetch: true }),
-        ).unwrap();
-
-        if (!session) {
-          setServerError(missingSessionMessage);
-          return;
-        }
-
-        navigate("/map", { replace: true });
       } catch (error) {
         const presentation = presentAuthError(
           toApiError(error, getApiErrorMessage(error)),
@@ -71,7 +62,29 @@ export function useAuthSubmission({
         } else {
           setServerError(presentation.message);
         }
+
+        return;
       }
+
+      let session: AuthSession | null;
+
+      try {
+        session = await dispatch(
+          authApi.endpoints.getSession.initiate(undefined, { forceRefetch: true }),
+        ).unwrap();
+      } catch (error) {
+        setServerError(
+          `${missingSessionMessage} ${getApiErrorUserMessage(toApiError(error))}`,
+        );
+        return;
+      }
+
+      if (!session) {
+        setServerError(missingSessionMessage);
+        return;
+      }
+
+      navigate("/map", { replace: true });
     },
     [dispatch, missingSessionMessage, mode, navigate, setFieldError, submitRequest],
   );

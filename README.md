@@ -139,6 +139,17 @@ Open `http://localhost:5173` in a browser:
 4. Reload the page — the camera is restored from localStorage.
 5. Sign in as another user — that user has their own camera record; the first user's settings are not deleted.
 
+## 10. Verifying Theme Switching
+
+1. Clear site data or open the app in a fresh tab. With the OS/browser set to light or dark, the app starts in that scheme without a light flash.
+2. On `/map`, the theme toggle is in the top-right panel immediately after the `Saved` / `Saving…` save indicator and before the user email/avatar. On Welcome, Login, and Register it is in the top-right site header.
+3. Click the toggle: the interface, floating panels, tooltips, dialogs, and the inline map preview switch between light and dark. The button icon shows System (`Monitor`), Light (`Sun`), or Dark (`Moon`), and its tooltip/accessible name describes the current mode and the next action.
+4. In DevTools → Application → Local Storage, `cityink:theme:v1` stores `"light"` or `"dark"` after the first manual switch. If the key is missing, invalid, or `"system"`, the app follows `prefers-color-scheme` and reacts to OS changes while it is open.
+5. Change the theme in one tab; another open tab follows through the `storage` event.
+6. Verify keyboard access (`Tab`, `Enter`/`Space`), the focus ring, and the tooltip in both themes.
+
+Limitation: the MapLibre basemap still uses light OpenStreetMap raster tiles in both themes. UI chrome and the inline SVG preview adapt, while user-drawn object colors are intentionally never inverted. A dark basemap can be added through a MapLibre style adapter without changing the theme provider.
+
 ## Scripts
 
 ```bash
@@ -156,21 +167,22 @@ npm run test:watch  # Vitest watch
 ```text
 src/
 ├── app/
-│   ├── providers/          StoreProvider, AppProviders
+│   ├── providers/          ThemeProvider, StoreProvider, AppProviders
 │   ├── router/             createBrowserRouter, GuestRoute, ProtectedRoute
 │   ├── store/              store, hooks, ui-slice
-│   └── styles/             reset, variables, global
+│   └── styles/             reset, variables, themes, global, maplibre-theme
 ├── pages/                  welcome, login, register, map
 ├── widgets/
 │   ├── map-editor/         MapLibre lifecycle, TerraDrawController, map, controls
 │   ├── map-toolbar/        toolbar (10 modes)
-│   ├── map-header/         floating header, save indicator, user menu
+│   ├── map-header/         floating header, save indicator, theme toggle, user controls
 │   └── object-properties-panel/  properties panel and delete confirmation
 ├── features/
 │   ├── auth/               RTK Query auth, forms, map bootstrap, logout
 │   ├── drawing-tools/      editor-slice, tool descriptions, defaults
 │   ├── map-camera/         types, Zod schema, localStorage
-│   └── map-objects/        synchronizer, GeoJSON adapter, sync-slice, SyncStatus
+│   ├── map-objects/        synchronizer, GeoJSON adapter, sync-slice, SyncStatus
+│   └── theme/              theme resolution, localStorage, provider, ThemeToggle
 ├── entities/
 │   ├── user/               user/session types
 │   ├── map/                MapDto, RTK Query map endpoints
@@ -184,6 +196,7 @@ src/
 
 Key decisions:
 
+- **Theme** — semantic CSS custom properties in `themes.css` switched by `html[data-theme]`; a pre-paint script in `index.html` resolves the stored preference (`cityink:theme:v1`: `system | light | dark`) or `prefers-color-scheme` before first paint; `ThemeProvider` tracks OS and cross-tab `storage` changes; components consume semantic tokens only, and user-generated map colors are never rethemed.
 - **Server state** — RTK Query (`getSession`, `getMyMap`, `getMapObjects`, mutations). All requests are sent with `credentials: "include"`.
 - **Live editor state** — Terra Draw store; Redux stores only `activeTool`, `selectedObjectId`, `isDrawing`, `drawingSettings`, sync statuses, and UI state. MapLibre and Terra Draw instances are not stored in Redux.
 - **Unified bootstrap** (`bootstrapWorkspace`): session → map (create on 404, retry GET on 409) → objects; used after sign in/sign up and when opening `/map`.
@@ -203,8 +216,9 @@ Key decisions:
 npm test
 ```
 
-59 tests across 11 files are covered:
+89 tests across 19 files are covered:
 
+- **theme:** preference storage and validation, pre-paint bootstrap key alignment, system detection, explicit override persistence, OS and cross-tab `storage` events, storage failures, toggle labels and theme switching, header placement after the save indicator;
 - **auth:** successful sign in/sign up, wrong password, form validation, duplicate email, session check, route guards (`/map` without a session → `/login`, authorized user on `/login` → `/map`), sign out with state cleanup and redirect, sign out error;
 - **map bootstrap:** an existing map is not recreated, creation on 404, retry GET on 409, creation error without loading objects, missing session, Backend/Better Auth error normalization;
 - **MapPage:** loading an existing map with objects, creating a missing map, Retry state on error;
@@ -217,6 +231,7 @@ Limitation: real MapLibre WebGL rendering and Terra Draw interaction are not emu
 
 ## Known MVP Limitations
 
+- **Dark basemap:** the MapLibre map still renders light OpenStreetMap raster tiles in dark mode; only the surrounding UI, map controls, attribution control, and landing preview are themed. User-drawn object colors are not inverted.
 - **Text** mode is not implemented: Terra Draw 1.40.0 has no built-in text mode; a custom mode was not added.
 - `freehand-linestring` is not enabled due to the MVP scope decision.
 - `MultiPoint`, `MultiLineString`, and `MultiPolygon` from the Backend are not loaded into Terra Draw (the library supports only simple geometries); the Frontend shows a warning `N unsupported hidden`, and the data on the Backend is not modified. Only Point/LineString/Polygon are created via Frontend tools (including Rectangle/Circle/Ellipse/Angled Rectangle as Polygon).

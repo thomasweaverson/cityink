@@ -40,15 +40,19 @@ export function MapPreview() {
       <div className={styles.previewPanel}>
         <div className={styles.previewMap}>
           <svg viewBox="0 0 520 360" className={styles.previewSvg}>
-            <rect width="520" height="360" fill="#f3f5fa" />
+            <rect
+              width="520"
+              height="360"
+              className={styles.previewBg}
+            />
 
-            <g fill="#e4e9f2">
+            <g className={styles.previewBlocks}>
               {BLOCKS.map((d) => (
                 <path key={d} d={d} />
               ))}
             </g>
 
-            <g fill="#d7f2e1">
+            <g className={styles.previewParks}>
               <path d="M 40 206 L 132 196 L 142 272 L 56 284 Z" />
               <path d="M 396 36 L 486 28 L 492 92 L 404 100 Z" />
               <path d="M 196 150 L 252 144 L 258 184 L 202 190 Z" />
@@ -57,43 +61,62 @@ export function MapPreview() {
             <g fill="none" strokeLinecap="round">
               <path
                 d="M -20 34 C 70 70 150 24 220 48 C 300 76 360 62 420 44 C 470 30 505 48 540 40"
-                stroke="#c7ddfa"
+                className={styles.previewWaterOuter}
                 strokeWidth="32"
               />
               <path
                 d="M -20 34 C 70 70 150 24 220 48 C 300 76 360 62 420 44 C 470 30 505 48 540 40"
-                stroke="#dcedfd"
+                className={styles.previewWaterInner}
                 strokeWidth="20"
               />
             </g>
 
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               {MINOR_ROADS.map((d) => (
-                <path key={d} d={d} stroke="#d5deea" strokeWidth="8" />
+                <path
+                  key={d}
+                  d={d}
+                  className={styles.previewMinorCasing}
+                  strokeWidth="8"
+                />
               ))}
               {MINOR_ROADS.map((d) => (
-                <path key={d} d={d} stroke="#ffffff" strokeWidth="5" />
+                <path
+                  key={d}
+                  d={d}
+                  className={styles.previewMinorRoad}
+                  strokeWidth="5"
+                />
               ))}
               {MAJOR_ROADS.map((d) => (
-                <path key={d} d={d} stroke="#cfdae8" strokeWidth="15" />
+                <path
+                  key={d}
+                  d={d}
+                  className={styles.previewMajorCasing}
+                  strokeWidth="15"
+                />
               ))}
               {MAJOR_ROADS.map((d) => (
-                <path key={d} d={d} stroke="#ffffff" strokeWidth="10" />
+                <path
+                  key={d}
+                  d={d}
+                  className={styles.previewMajorRoad}
+                  strokeWidth="10"
+                />
               ))}
             </g>
 
             <path
               d="M 318 248 L 374 210 L 436 236 L 400 292 L 330 294 Z"
-              fill="#6366f1"
+              className={styles.previewArea}
               fillOpacity="0.12"
-              stroke="#6366f1"
               strokeOpacity="0.45"
               strokeWidth="1.5"
             />
             <path
               d="M 122 264 C 190 220 242 238 300 166 C 338 122 394 118 456 146"
               fill="none"
-              stroke="#4f46e5"
+              className={styles.previewRoute}
               strokeWidth="4"
               strokeLinecap="round"
             />
@@ -101,24 +124,21 @@ export function MapPreview() {
               cx="122"
               cy="264"
               r="8"
-              fill="#4f46e5"
-              stroke="#ffffff"
+              className={styles.previewNode}
               strokeWidth="3"
             />
             <circle
               cx="300"
               cy="166"
               r="8"
-              fill="#ffffff"
-              stroke="#4f46e5"
+              className={styles.previewNodeHollow}
               strokeWidth="3"
             />
             <circle
               cx="456"
               cy="146"
               r="8"
-              fill="#4f46e5"
-              stroke="#ffffff"
+              className={styles.previewNode}
               strokeWidth="3"
             />
           </svg>

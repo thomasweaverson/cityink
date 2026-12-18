@@ -102,6 +102,16 @@ const SELECT_TOOL_CONTROLS: readonly ToolControlBinding[] = [
     },
   },
   {
+    id: "select-dismiss-selection-right-click",
+    trigger: { type: "pointer", button: "right", gesture: "short-click" },
+    action: { type: "dismiss-selection" },
+    hint: {
+      id: "dismiss-selection-right-click",
+      label: "Close panel",
+      mouseButton: "right",
+    },
+  },
+  {
     id: "select-delete-selection-delete",
     trigger: { type: "key", key: "Delete" },
     action: { type: "delete-selection" },

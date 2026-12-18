@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 import { SyncStatus } from "../../../features/map-objects";
+import { ThemeToggle } from "../../../features/theme";
 import { Button } from "../../../shared/ui/button";
 import { Logo } from "../../../shared/ui/logo";
 import { Tooltip } from "../../../shared/ui/tooltip";
@@ -27,7 +28,9 @@ export function MapHeader({
       </div>
 
       <div className={styles.right}>
-        <SyncStatus onRetry={onRetrySync} className={styles.syncStatus} />
+        <SyncStatus onRetry={onRetrySync} />
+
+        <ThemeToggle className={styles.themeToggle} />
 
         <div className={styles.user}>
           <span className={styles.avatar} aria-hidden="true">

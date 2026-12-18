@@ -3,7 +3,8 @@ import { useNavigate } from "react-router";
 import { useAppDispatch } from "../../../app/store/hooks";
 import { resetUi } from "../../../app/store/ui-slice";
 import { baseApi } from "../../../shared/api/base-api";
-import { getApiErrorMessage, isApiError } from "../../../shared/api/api-error";
+import { isApiError, toApiError } from "../../../shared/api/api-error";
+import { getApiErrorUserMessage } from "../../../shared/api/api-error-user-message";
 import { resetEditor } from "../../drawing-tools";
 import { resetSyncState } from "../../map-objects";
 import { authApi } from "../api/auth-api";
@@ -26,7 +27,7 @@ export function useLogout() {
       await dispatch(authApi.endpoints.signOut.initiate()).unwrap();
     } catch (logoutError) {
       if (!(isApiError(logoutError) && logoutError.status === 401)) {
-        setError(getApiErrorMessage(logoutError));
+        setError(getApiErrorUserMessage(toApiError(logoutError)));
         setIsLoading(false);
         return;
       }

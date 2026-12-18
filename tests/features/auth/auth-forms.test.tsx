@@ -93,6 +93,49 @@ describe("LoginForm", () => {
     expect(screen.queryByText("Map destination")).not.toBeInTheDocument();
   });
 
+  it("shows a server/database warning when sign-in fails with 500", async () => {
+    mockFetch(({ method, path }) => {
+      if (method === "POST" && path === "/api/auth/sign-in/email") {
+        return jsonResponse(
+          { error: { code: "INTERNAL_ERROR", message: "Internal server error" } },
+          500,
+        );
+      }
+      return jsonResponse(null);
+    });
+    renderWithRoutes(<LoginForm />);
+
+    await userEvent.type(screen.getByLabelText("Email"), "user@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "password1234");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "The server encountered an error. The backend or database may be unavailable. Please try again later.",
+    );
+    expect(screen.queryByText("Map destination")).not.toBeInTheDocument();
+  });
+
+  it("shows a clear message when the origin is not allowed", async () => {
+    mockFetch(({ method, path }) => {
+      if (method === "POST" && path === "/api/auth/sign-in/email") {
+        return jsonResponse(
+          { code: "INVALID_ORIGIN", message: "Invalid origin" },
+          403,
+        );
+      }
+      return jsonResponse(null);
+    });
+    renderWithRoutes(<LoginForm />);
+
+    await userEvent.type(screen.getByLabelText("Email"), "user@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "password1234");
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This website address is not allowed to use authentication. Check FRONTEND_URL in the backend configuration.",
+    );
+  });
+
   it("signs in, confirms the session and navigates to the map", async () => {
     const fetchMock = mockFetch(({ method, path }) => {
       if (method === "POST" && path === "/api/auth/sign-in/email") {

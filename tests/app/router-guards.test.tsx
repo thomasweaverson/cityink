@@ -91,6 +91,27 @@ describe("route guards", () => {
     expect(await screen.findByText("Protected map page")).toBeInTheDocument();
   });
 
+  it("shows a server error state on guest routes when session checking fails", async () => {
+    mockFetch(() =>
+      jsonResponse(
+        { error: { code: "INTERNAL_ERROR", message: "Internal server error" } },
+        500,
+      ),
+    );
+
+    renderRoutes("/login");
+
+    expect(
+      await screen.findByText("Unable to verify your session"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The server encountered an error. The backend or database may be unavailable. Please try again later.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Login page")).not.toBeInTheDocument();
+  });
+
   it("shows a retry state when session checking fails", async () => {
     const fetchMock = mockFetch(() => jsonResponse(null, 500));
 

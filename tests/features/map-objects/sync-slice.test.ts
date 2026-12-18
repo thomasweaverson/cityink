@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   resetSyncState,
   selectAggregateSyncStatus,
+  selectSyncErrorCount,
+  selectSyncErrorMessage,
   setObjectSyncState,
   removeObjectSyncState,
   syncReducer,
@@ -46,6 +48,43 @@ describe("sync slice", () => {
         ]),
       }),
     ).toBe("error");
+  });
+
+  it("collects unique error messages and error count for the sync banner", () => {
+    let state = syncReducer(undefined, { type: "@@INIT" });
+    state = syncReducer(
+      state,
+      setObjectSyncState({
+        localId: "a",
+        status: "error",
+        errorMessage: "Server unavailable",
+      }),
+    );
+    state = syncReducer(
+      state,
+      setObjectSyncState({
+        localId: "b",
+        status: "error",
+        errorMessage: "Server unavailable",
+      }),
+    );
+    state = syncReducer(
+      state,
+      setObjectSyncState({
+        localId: "c",
+        status: "error",
+        errorMessage: "Request is too large",
+      }),
+    );
+    state = syncReducer(
+      state,
+      setObjectSyncState({ localId: "d", status: "saved" }),
+    );
+
+    expect(selectSyncErrorCount({ mapObjectsSync: state })).toBe(3);
+    expect(selectSyncErrorMessage({ mapObjectsSync: state })).toBe(
+      "Server unavailable · Request is too large",
+    );
   });
 
   it("removes entries and resets state", () => {

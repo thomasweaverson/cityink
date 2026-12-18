@@ -19,13 +19,68 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #f3f5fa;
+  background: var(--map-preview-bg);
   aspect-ratio: 520 / 360;
 }
 
 .previewSvg {
   width: 100%;
   height: 100%;
+}
+
+.previewBg {
+  fill: var(--map-preview-bg);
+}
+
+.previewBlocks {
+  fill: var(--map-preview-block);
+}
+
+.previewParks {
+  fill: var(--map-preview-park);
+}
+
+.previewWaterOuter {
+  stroke: var(--map-preview-water-outer);
+}
+
+.previewWaterInner {
+  stroke: var(--map-preview-water-inner);
+}
+
+.previewMinorCasing {
+  stroke: var(--map-preview-road-casing);
+}
+
+.previewMinorRoad {
+  stroke: var(--map-preview-road-fill);
+}
+
+.previewMajorCasing {
+  stroke: var(--map-preview-major-casing);
+}
+
+.previewMajorRoad {
+  stroke: var(--map-preview-major-fill);
+}
+
+.previewArea {
+  fill: var(--map-preview-area);
+  stroke: var(--map-preview-area);
+}
+
+.previewRoute {
+  stroke: var(--color-accent);
+}
+
+.previewNode {
+  fill: var(--color-accent);
+  stroke: var(--map-preview-node-contrast);
+}
+
+.previewNodeHollow {
+  fill: var(--map-preview-node-contrast);
+  stroke: var(--color-accent);
 }
 
 .previewTools {
@@ -89,5 +144,5 @@
 .previewSave {
   right: 12px;
   top: 12px;
-  color: var(--color-success);
+  color: var(--color-success-text);
 }

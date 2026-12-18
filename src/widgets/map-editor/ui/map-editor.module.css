@@ -3,7 +3,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: #e9eef5;
+  background: var(--color-map-bg);
 }
 
 .canvas {
@@ -33,9 +33,9 @@
 
 .error {
   max-width: 420px;
-  border-color: #fecaca;
+  border-color: var(--color-danger-border);
   background: var(--color-danger-soft);
-  color: var(--color-danger-hover);
+  color: var(--color-danger-text);
   text-align: center;
 }
 

@@ -86,3 +86,28 @@ export const selectAggregateSyncStatus = (
 
   return "saved";
 };
+
+export const selectSyncErrorCount = (state: SyncRootState): number =>
+  Object.values(state.mapObjectsSync.objects).filter(
+    (entry) => entry.status === "error",
+  ).length;
+
+export const selectSyncErrorMessage = (
+  state: SyncRootState,
+): string | null => {
+  const messages: string[] = [];
+
+  for (const entry of Object.values(state.mapObjectsSync.objects)) {
+    if (entry.status !== "error") {
+      continue;
+    }
+
+    const message = entry.errorMessage?.trim() || "Changes could not be saved.";
+
+    if (!messages.includes(message)) {
+      messages.push(message);
+    }
+  }
+
+  return messages.length > 0 ? messages.join(" · ") : null;
+};

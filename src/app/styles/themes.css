@@ -1,0 +1,146 @@
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg-page: #f6f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-glass: rgba(255, 255, 255, 0.94);
+  --color-map-bg: #e9eef5;
+  --color-border: #e2e8f0;
+  --color-border-strong: #74839a;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #5b687c;
+
+  --color-ink: #13118f;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #eef2ff;
+  --color-accent-border: #c7d2fe;
+
+  --color-secondary: #475569;
+  --color-secondary-hover: #334155;
+  --color-on-secondary: #ffffff;
+  --color-secondary-soft: #f1f5f9;
+  --color-secondary-border: #cbd5e1;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-on-danger: #ffffff;
+  --color-danger-text: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-danger-ring: rgba(220, 38, 38, 0.18);
+
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-on-success: #ffffff;
+  --color-success-text: #166534;
+  --color-success-soft: #f0fdf4;
+  --color-success-border: #bbf7d0;
+
+  --color-warning: #b45309;
+  --color-warning-hover: #92400e;
+  --color-on-warning: #ffffff;
+  --color-warning-text: #92400e;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: #fde68a;
+
+  --color-focus-ring: rgba(79, 70, 229, 0.35);
+  --color-tooltip-bg: #0f172a;
+  --color-tooltip-text: #ffffff;
+  --color-overlay: rgba(15, 23, 42, 0.36);
+  --color-ambient-glow-primary: rgba(79, 70, 229, 0.09);
+  --color-ambient-glow-secondary: rgba(99, 102, 241, 0.07);
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+
+  --map-preview-bg: #f3f5fa;
+  --map-preview-block: #e4e9f2;
+  --map-preview-park: #d7f2e1;
+  --map-preview-water-outer: #c7ddfa;
+  --map-preview-water-inner: #dcedfd;
+  --map-preview-road-casing: #d5deea;
+  --map-preview-road-fill: #ffffff;
+  --map-preview-major-casing: #cfdae8;
+  --map-preview-major-fill: #ffffff;
+  --map-preview-area: #6366f1;
+  --map-preview-node-contrast: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg-page: #0b1220;
+  --color-surface: #111a2e;
+  --color-surface-muted: #172238;
+  --color-surface-glass: rgba(17, 26, 46, 0.92);
+  --color-map-bg: #0b1220;
+  --color-border: #24324b;
+  --color-border-strong: #647a9f;
+  --color-text: #f1f5f9;
+  --color-text-secondary: #bac6d9;
+  --color-text-muted: #94a3b8;
+
+  --color-ink: #c7d2fe;
+  --color-accent: #818cf8;
+  --color-accent-hover: #a5b4fc;
+  --color-on-accent: #0b1220;
+  --color-accent-soft: #1c2647;
+  --color-accent-border: #3b4a80;
+
+  --color-secondary: #cbd5e1;
+  --color-secondary-hover: #e2e8f0;
+  --color-on-secondary: #0b1220;
+  --color-secondary-soft: #1e293b;
+  --color-secondary-border: #334155;
+
+  --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-on-danger: #ffffff;
+  --color-danger-text: #fca5a5;
+  --color-danger-soft: #2a1519;
+  --color-danger-border: #6b252b;
+  --color-danger-ring: rgba(248, 113, 113, 0.28);
+
+  --color-success: #15803d;
+  --color-success-hover: #166534;
+  --color-on-success: #ffffff;
+  --color-success-text: #4ade80;
+  --color-success-soft: #102a1c;
+  --color-success-border: #1f5a39;
+
+  --color-warning: #b45309;
+  --color-warning-hover: #92400e;
+  --color-on-warning: #ffffff;
+  --color-warning-text: #fbbf24;
+  --color-warning-soft: #2a2010;
+  --color-warning-border: #6b4a12;
+
+  --color-focus-ring: rgba(129, 140, 248, 0.45);
+  --color-tooltip-bg: #e2e8f0;
+  --color-tooltip-text: #0b1220;
+  --color-overlay: rgba(2, 6, 23, 0.68);
+  --color-ambient-glow-primary: rgba(129, 140, 248, 0.14);
+  --color-ambient-glow-secondary: rgba(165, 180, 252, 0.08);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+  --map-preview-bg: #0e1729;
+  --map-preview-block: #18243a;
+  --map-preview-park: #153326;
+  --map-preview-water-outer: #1b3352;
+  --map-preview-water-inner: #234469;
+  --map-preview-road-casing: #2b3a54;
+  --map-preview-road-fill: #3d4e6b;
+  --map-preview-major-casing: #33445f;
+  --map-preview-major-fill: #4b5e7d;
+  --map-preview-area: #818cf8;
+  --map-preview-node-contrast: #0b1220;
+}

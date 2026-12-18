@@ -1,0 +1,24 @@
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib,
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-glass);
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-base);
+  backdrop-filter: blur(8px);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  border-radius: 12px;
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--color-text-secondary);
+}
+
+.maplibregl-map .maplibregl-ctrl-attrib a:hover {
+  color: var(--color-accent);
+}
+
+:root[data-theme="dark"] .maplibregl-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}

@@ -17,6 +17,11 @@ export { useLogout } from "./model/use-logout";
 export { useWorkspaceBootstrap } from "./model/use-workspace-bootstrap";
 export { presentAuthError, type AuthErrorPresentation } from "./model/auth-error";
 export {
+  SESSION_EXPIRED_NOTICE,
+  createAuthNoticeState,
+  readAuthNotice,
+} from "./model/auth-notice";
+export {
   loginSchema,
   registerSchema,
   type LoginFormValues,

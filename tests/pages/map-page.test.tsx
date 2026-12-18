@@ -2,10 +2,11 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Provider } from "react-redux";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { store } from "../../src/app/store/store";
 import { resetUi } from "../../src/app/store/ui-slice";
 import type { GeoJsonFeature } from "../../src/entities/map-object";
+import { readAuthNotice } from "../../src/features/auth";
 import { baseApi } from "../../src/shared/api/base-api";
 import { MapPage } from "../../src/pages/map-page/map-page";
 import { jsonResponse, mockFetch } from "../helpers/mock-fetch";
@@ -52,13 +53,25 @@ const feature: GeoJsonFeature = {
   properties: { mode: "point", color: "#4f46e5" },
 };
 
+function LoginProbe() {
+  const location = useLocation();
+  const notice = readAuthNotice(location.state);
+
+  return (
+    <div>
+      Login page
+      {notice ? <span>{notice}</span> : null}
+    </div>
+  );
+}
+
 function renderMapPage() {
   return render(
     <Provider store={store}>
       <MemoryRouter initialEntries={["/map"]}>
         <Routes>
           <Route path="/map" element={<MapPage />} />
-          <Route path="/login" element={<div>Login page</div>} />
+          <Route path="/login" element={<LoginProbe />} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -157,7 +170,31 @@ describe("MapPage workspace loading", () => {
     expect(
       await screen.findByText("Could not create or load your map"),
     ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The server encountered an error. The backend or database may be unavailable. Please try again later.",
+      ),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("redirects to login with an expired-session notice when the session is unavailable", async () => {
+    mockFetch(({ method, path }) => {
+      if (method === "GET" && path === "/api/auth/get-session") {
+        return jsonResponse(null);
+      }
+      return jsonResponse(
+        { error: { code: "UNAUTHORIZED", message: "Authentication required" } },
+        401,
+      );
+    });
+
+    renderMapPage();
+
+    expect(await screen.findByText("Login page")).toBeInTheDocument();
+    expect(
+      screen.getByText("Your session has expired. Please sign in again."),
+    ).toBeInTheDocument();
   });
 });
 

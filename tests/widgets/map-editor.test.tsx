@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GeoJsonFeature, MapObjectWriteInput } from "../../src/entities/map-object";
 import { store } from "../../src/app/store/store";
 import { resetEditor } from "../../src/features/drawing-tools";
+import { ThemeProvider } from "../../src/features/theme";
 import { baseApi } from "../../src/shared/api/base-api";
 import { MapEditor } from "../../src/widgets/map-editor";
 import { jsonResponse, mockFetch } from "../helpers/mock-fetch";
@@ -124,17 +125,19 @@ vi.mock("../../src/widgets/map-editor/lib/terra-draw-controller", () => ({
 
 function renderEditor(initialObjects: GeoJsonFeature[]) {
   return render(
-    <Provider store={store}>
-      <MemoryRouter>
-        <MapEditor
-          userId="user-1"
-          userEmail="user@example.com"
-          initialObjects={initialObjects}
-          onSignOut={vi.fn()}
-          isSigningOut={false}
-        />
-      </MemoryRouter>
-    </Provider>,
+    <ThemeProvider>
+      <Provider store={store}>
+        <MemoryRouter>
+          <MapEditor
+            userId="user-1"
+            userEmail="user@example.com"
+            initialObjects={initialObjects}
+            onSignOut={vi.fn()}
+            isSigningOut={false}
+          />
+        </MemoryRouter>
+      </Provider>
+    </ThemeProvider>,
   );
 }
 
@@ -178,8 +181,7 @@ describe("MapEditor Terra Draw integration", () => {
       geometry: loadedPoint.geometry,
       properties: loadedPoint.properties,
     });
-    expect(screen.getByText("Saved")).toBeInTheDocument();
-    expect(screen.getByText("1 unsupported hidden")).toBeInTheDocument();
+    expect(screen.getByText("Saved · 1 unsupported hidden")).toBeInTheDocument();
   });
 
   it("edits style of a loaded object and saves PATCH using the backend id", async () => {
@@ -303,6 +305,119 @@ describe("MapEditor Terra Draw integration", () => {
         });
       }
     }
+  });
+
+  it("shows a server error banner with the reason and retries saving", async () => {
+    let patchCalls = 0;
+    const fetchMock = mockFetch(({ method, path, body }) => {
+      if (method === "PATCH" && path === "/api/maps/me/objects/server-1") {
+        patchCalls += 1;
+
+        if (patchCalls === 1) {
+          return jsonResponse(
+            {
+              error: {
+                code: "INTERNAL_ERROR",
+                message: "Internal server error",
+              },
+            },
+            500,
+          );
+        }
+
+        const input = body as MapObjectWriteInput;
+        return jsonResponse({
+          type: "Feature",
+          id: "server-1",
+          geometry: input.geometry,
+          properties: input.properties,
+        });
+      }
+
+      return jsonResponse(null);
+    });
+
+    renderEditor([loadedPoint]);
+    const controller = mockState.instances[0];
+
+    act(() => {
+      controller?.options.onSelect?.("server-1");
+    });
+
+    fireEvent.change(screen.getByLabelText("Color"), {
+      target: { value: "#ff0000" },
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The server encountered an error. The backend or database may be unavailable. Please try again later.",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+    expect(patchCalls).toBe(2);
+
+    const patchRequests = fetchMock.mock.calls.filter(([input]) => {
+      const request = input instanceof Request ? input : new Request(input);
+      return request.method === "PATCH" && request.url.endsWith("/objects/server-1");
+    });
+    expect(patchRequests).toHaveLength(2);
+  });
+
+  it("shows validation issue details in the sync error banner", async () => {
+    mockFetch(({ method, path }) => {
+      if (method === "PATCH" && path === "/api/maps/me/objects/server-1") {
+        return jsonResponse(
+          {
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Invalid map object data",
+              details: {
+                issues: [
+                  {
+                    path: "geometry.coordinates.0",
+                    message: "Longitude must be between -180 and 180",
+                  },
+                ],
+              },
+            },
+          },
+          400,
+        );
+      }
+
+      return jsonResponse(null);
+    });
+
+    renderEditor([loadedPoint]);
+    const controller = mockState.instances[0];
+
+    act(() => {
+      controller?.options.onSelect?.("server-1");
+    });
+
+    fireEvent.change(screen.getByLabelText("Color"), {
+      target: { value: "#ff0000" },
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Invalid map object data: Longitude must be between -180 and 180",
+    );
   });
 
   it("maps the local Terra Draw id to the server id after creation and uses it for PATCH", async () => {

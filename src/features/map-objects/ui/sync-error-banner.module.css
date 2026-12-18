@@ -1,0 +1,46 @@
+.banner {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  z-index: var(--z-panels);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: min(560px, calc(100% - 32px));
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-danger-text);
+  transform: translateX(-50%);
+}
+
+.icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  align-self: flex-start;
+  color: var(--color-danger);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.text strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.message {
+  overflow-wrap: anywhere;
+}
+
+.retryButton {
+  flex-shrink: 0;
+}

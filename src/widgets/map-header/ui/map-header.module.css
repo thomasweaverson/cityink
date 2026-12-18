@@ -3,7 +3,7 @@
   top: var(--panel-offset);
   left: var(--panel-offset);
   right: var(--panel-offset);
-  z-index: var(--z-panels);
+  z-index: var(--z-tooltip);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -44,15 +44,6 @@
   pointer-events: auto;
 }
 
-.right .syncStatus:not([data-status="error"]) {
-  min-height: 0;
-  padding: 0;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
 .user {
   display: inline-flex;
   align-items: center;
@@ -83,6 +74,11 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.themeToggle {
+  width: 34px;
+  height: 34px;
 }
 
 .signOutButton {

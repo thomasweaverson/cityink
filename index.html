@@ -9,8 +9,45 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f7fb" />
     <title>cityink</title>
+    <script>
+      // Keep the key and allowed values in sync with src/features/theme/model/theme.ts.
+      (function () {
+        var key = "cityink:theme:v1";
+        var stored = null;
+
+        try {
+          stored = window.localStorage.getItem(key);
+        } catch (_) {}
+
+        var preference =
+          stored === "light" || stored === "dark" || stored === "system"
+            ? stored
+            : "system";
+
+        var theme = preference;
+
+        if (preference === "system") {
+          var prefersDark =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+          theme = prefersDark ? "dark" : "light";
+        }
+
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+
+        var meta = document.querySelector('meta[name="theme-color"]');
+
+        if (meta) {
+          meta.setAttribute("content", theme === "dark" ? "#0b1220" : "#f6f7fb");
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
